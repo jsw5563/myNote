@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">마이노트</string>
+    <string name="widget_name">마이노트</string>
+    <string name="widget_description">남은 할 일과 상단 고정 메모를 갤럭시 홈 화면에서 바로 확인하고 추가해요</string>
+    <string name="widget_empty">할 일을 모두 끝냈어요\n+ 버튼으로 새 메모를 추가해 보세요</string>
+    <string name="widget_pin">고정</string>
+</resources>
