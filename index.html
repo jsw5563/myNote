@@ -1149,6 +1149,219 @@
       flex-shrink: 0;
       white-space: nowrap;
     }
+
+    /* 커스텀 휠 시간 선택기 */
+    .time-trigger-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      min-height: 43px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .time-trigger-btn:active {
+      transform: scale(0.98);
+    }
+
+    .time-trigger-btn.placeholder {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .time-trigger-icon {
+      color: var(--text-muted);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .time-trigger-btn:not(.placeholder) .time-trigger-icon {
+      color: var(--toss-blue);
+    }
+
+    .time-picker-backdrop {
+      z-index: 55;
+    }
+
+    .time-picker-sheet {
+      padding-bottom: 0;
+    }
+
+    .tp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 20px 12px;
+    }
+
+    .tp-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tp-preview-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--toss-blue-soft);
+      color: var(--toss-blue);
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tp-clear-btn {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--danger);
+      padding: 6px 10px;
+      border-radius: 10px;
+      background-color: var(--danger-soft);
+    }
+
+    .tp-presets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 20px 14px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .tp-presets::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tp-chip {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background-color: var(--bg-field);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .tp-chip:active {
+      transform: scale(0.95);
+    }
+
+    .tp-chip.active {
+      background-color: var(--toss-blue-soft);
+      color: var(--toss-blue);
+    }
+
+    .tp-wheel-stage {
+      position: relative;
+      height: 220px;
+      margin: 0 16px 8px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr auto 1fr;
+      align-items: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tp-selection-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 44px;
+      border-radius: 14px;
+      background-color: var(--bg-field);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .tp-fade-top,
+    .tp-fade-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 76px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .tp-fade-top {
+      top: 0;
+      background: linear-gradient(to bottom, var(--bg-surface) 12%, transparent 100%);
+    }
+
+    .tp-fade-bottom {
+      bottom: 0;
+      background: linear-gradient(to top, var(--bg-surface) 12%, transparent 100%);
+    }
+
+    .tp-wheel {
+      position: relative;
+      z-index: 2;
+      height: 220px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 88px 0;
+    }
+
+    .tp-wheel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tp-item {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.12s ease, font-size 0.12s ease;
+    }
+
+    .tp-item.active {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    #tp-wheel-ampm .tp-item {
+      font-size: 16px;
+    }
+
+    #tp-wheel-ampm .tp-item.active {
+      font-size: 19px;
+    }
+
+    .tp-colon {
+      position: relative;
+      z-index: 2;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      padding: 0 4px;
+      pointer-events: none;
+    }
+
+    .tp-footer {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+      padding: 12px 20px calc(20px + var(--safe-bottom));
+      border-top: 1px solid var(--border-light);
+    }
   </style>
 </head>
 <body>
@@ -1235,8 +1448,17 @@
               <input type="date" class="picker-input" id="input-schedule-date" />
             </div>
             <div>
-              <label class="mini-label" for="input-alarm-time">알림 시간 (선택)</label>
-              <input type="time" class="picker-input" id="input-alarm-time" />
+              <label class="mini-label" for="alarm-time-trigger">알림 시간 (선택)</label>
+              <input type="hidden" id="input-alarm-time" value="" />
+              <button type="button" class="picker-input time-trigger-btn placeholder" id="alarm-time-trigger" aria-label="알림 시간 선택">
+                <span id="alarm-time-display">시간 선택</span>
+                <span class="time-trigger-icon" aria-hidden="true">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+                  </svg>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -1273,6 +1495,47 @@
 
       <div class="sheet-footer">
         <button type="button" class="btn-save-cta" id="editor-save-btn">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 커스텀 휠 시간 선택기 바텀시트 -->
+  <div class="modal-backdrop time-picker-backdrop" id="time-picker-modal">
+    <div class="bottom-sheet time-picker-sheet">
+      <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+
+      <div class="tp-header">
+        <div class="tp-title-group">
+          <h3 class="sheet-title">알림 시간</h3>
+          <span class="tp-preview-pill" id="tp-preview-pill">오전 9:00</span>
+        </div>
+        <button type="button" class="tp-clear-btn" id="tp-clear-btn">알림 끄기</button>
+      </div>
+
+      <div class="tp-presets" id="tp-presets">
+        <button type="button" class="tp-chip" data-preset="08:00">오전 8시</button>
+        <button type="button" class="tp-chip" data-preset="09:00">오전 9시</button>
+        <button type="button" class="tp-chip" data-preset="12:00">오후 12시</button>
+        <button type="button" class="tp-chip" data-preset="15:00">오후 3시</button>
+        <button type="button" class="tp-chip" data-preset="18:00">오후 6시</button>
+        <button type="button" class="tp-chip" data-preset="21:00">오후 9시</button>
+        <button type="button" class="tp-chip" data-preset="relative:30">지금 +30분</button>
+      </div>
+
+      <div class="tp-wheel-stage">
+        <div class="tp-selection-bar"></div>
+        <div class="tp-fade-top"></div>
+        <div class="tp-fade-bottom"></div>
+
+        <div class="tp-wheel" id="tp-wheel-ampm" role="listbox" aria-label="오전/오후"></div>
+        <div class="tp-wheel" id="tp-wheel-hour" role="listbox" aria-label="시"></div>
+        <div class="tp-colon" aria-hidden="true">:</div>
+        <div class="tp-wheel" id="tp-wheel-minute" role="listbox" aria-label="분"></div>
+      </div>
+
+      <div class="tp-footer">
+        <button type="button" class="btn-cancel" id="tp-cancel-btn">취소</button>
+        <button type="button" class="btn-save-cta" id="tp-confirm-btn">확인</button>
       </div>
     </div>
   </div>
@@ -2176,7 +2439,7 @@
 
         const { date, time } = getSchedule(memo);
         inputScheduleDate.value = date;
-        inputAlarmTime.value = time;
+        setAlarmTimeValue(time);
         draftPhotos = [...(memo.photos || [])];
       } else {
         titleLabel.textContent = '새 메모';
@@ -2185,7 +2448,7 @@
         inputContent.value = '';
         inputPinned.checked = false;
         inputScheduleDate.value = getTodayStr();
-        inputAlarmTime.value = '';
+        setAlarmTimeValue('');
         draftPhotos = [];
       }
 
@@ -2197,6 +2460,7 @@
       editorSessionId++;
       pendingPhotoJobs = 0;
       photoProcessingQueue = Promise.resolve();
+      closeTimePicker();
       document.getElementById('editor-modal').classList.remove('open');
       editingMemoId = null;
       draftPhotos = [];
@@ -2326,6 +2590,245 @@
           saveBtn.textContent = '저장하기';
         }
       }
+    }
+
+    /* =========================================================================
+       7-1. 커스텀 휠 시간 선택기 (오전/오후 · 시 · 분)
+       ========================================================================= */
+    const TP_ITEM_HEIGHT = 44;
+    const tpState = { ampm: 'AM', hour12: 9, minute: 0 };
+    let tpInitialized = false;
+    let tpProgrammaticUntil = 0;
+
+    function parse24To12(hhmm) {
+      const normalized = normalizeAlarmTime(hhmm);
+      if (!normalized) return null;
+      const [hStr, mStr] = normalized.split(':');
+      const h24 = Number(hStr);
+      const minute = Number(mStr);
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const hour12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return { ampm, hour12, minute };
+    }
+
+    function compose12To24(ampm, hour12, minute) {
+      let h24 = hour12 % 12;
+      if (ampm === 'PM') h24 += 12;
+      return `${String(h24).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+    }
+
+    function formatAlarmDisplay(hhmm) {
+      const parsed = parse24To12(hhmm);
+      if (!parsed) return '';
+      const period = parsed.ampm === 'PM' ? '오후' : '오전';
+      return `${period} ${parsed.hour12}:${String(parsed.minute).padStart(2, '0')}`;
+    }
+
+    function setAlarmTimeValue(hhmm) {
+      const normalized = normalizeAlarmTime(hhmm);
+      const hiddenInput = document.getElementById('input-alarm-time');
+      const triggerBtn = document.getElementById('alarm-time-trigger');
+      const displayEl = document.getElementById('alarm-time-display');
+      if (hiddenInput) hiddenInput.value = normalized;
+      if (displayEl) {
+        displayEl.textContent = normalized ? formatAlarmDisplay(normalized) : '시간 선택';
+      }
+      if (triggerBtn) {
+        triggerBtn.classList.toggle('placeholder', !normalized);
+      }
+    }
+
+    function getDefaultPickerTime() {
+      const now = new Date();
+      const roundedMin = Math.ceil((now.getMinutes() + 1) / 5) * 5;
+      now.setMinutes(roundedMin, 0, 0);
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function updateTimePickerPreview() {
+      const hhmm = compose12To24(tpState.ampm, tpState.hour12, tpState.minute);
+      const pill = document.getElementById('tp-preview-pill');
+      if (pill) {
+        pill.textContent = formatAlarmDisplay(hhmm);
+      }
+      document.querySelectorAll('#tp-presets .tp-chip').forEach((chip) => {
+        const preset = chip.dataset.preset || '';
+        chip.classList.toggle('active', !preset.startsWith('relative:') && preset === hhmm);
+      });
+    }
+
+    function markWheelActive(wheelEl, activeIndex) {
+      const items = wheelEl.querySelectorAll('.tp-item');
+      items.forEach((el, idx) => {
+        const isActive = idx === activeIndex;
+        el.classList.toggle('active', isActive);
+        el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+
+    function scrollWheelToIndex(wheelEl, index, smooth = false) {
+      const targetTop = index * TP_ITEM_HEIGHT;
+      markWheelActive(wheelEl, index);
+      if (smooth) {
+        wheelEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+      } else {
+        wheelEl.scrollTop = targetTop;
+      }
+    }
+
+    function syncWheelsToState(smooth = false) {
+      const ampmWheel = document.getElementById('tp-wheel-ampm');
+      const hourWheel = document.getElementById('tp-wheel-hour');
+      const minuteWheel = document.getElementById('tp-wheel-minute');
+      if (!ampmWheel || !hourWheel || !minuteWheel) return;
+
+      tpProgrammaticUntil = Date.now() + (smooth ? 380 : 120);
+      scrollWheelToIndex(ampmWheel, tpState.ampm === 'PM' ? 1 : 0, smooth);
+      scrollWheelToIndex(hourWheel, tpState.hour12 - 1, smooth);
+      scrollWheelToIndex(minuteWheel, tpState.minute, smooth);
+      updateTimePickerPreview();
+    }
+
+    function bindWheelColumn(wheelEl, values, onIndexChange) {
+      wheelEl.innerHTML = values
+        .map(
+          (item, idx) =>
+            `<div class="tp-item" role="option" data-index="${idx}" aria-selected="false">${item.label}</div>`
+        )
+        .join('');
+
+      let snapTimer = null;
+
+      const handleScroll = () => {
+        const idx = Math.max(
+          0,
+          Math.min(values.length - 1, Math.round(wheelEl.scrollTop / TP_ITEM_HEIGHT))
+        );
+        if (Date.now() >= tpProgrammaticUntil) {
+          onIndexChange(idx);
+          markWheelActive(wheelEl, idx);
+          updateTimePickerPreview();
+        }
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => {
+          const settledIdx = Math.max(
+            0,
+            Math.min(values.length - 1, Math.round(wheelEl.scrollTop / TP_ITEM_HEIGHT))
+          );
+          onIndexChange(settledIdx);
+          markWheelActive(wheelEl, settledIdx);
+          updateTimePickerPreview();
+        }, 90);
+      };
+
+      wheelEl.addEventListener('scroll', handleScroll, { passive: true });
+      wheelEl.addEventListener('click', (e) => {
+        const itemEl = e.target.closest('.tp-item');
+        if (!itemEl) return;
+        const idx = Number(itemEl.dataset.index);
+        if (Number.isNaN(idx)) return;
+        tpProgrammaticUntil = Date.now() + 320;
+        onIndexChange(idx);
+        scrollWheelToIndex(wheelEl, idx, true);
+        updateTimePickerPreview();
+      });
+    }
+
+    function initTimePicker() {
+      if (tpInitialized) return;
+      tpInitialized = true;
+
+      const ampmWheel = document.getElementById('tp-wheel-ampm');
+      const hourWheel = document.getElementById('tp-wheel-hour');
+      const minuteWheel = document.getElementById('tp-wheel-minute');
+
+      bindWheelColumn(
+        ampmWheel,
+        [
+          { value: 'AM', label: '오전' },
+          { value: 'PM', label: '오후' },
+        ],
+        (idx) => {
+          tpState.ampm = idx === 1 ? 'PM' : 'AM';
+        }
+      );
+
+      const hours = Array.from({ length: 12 }, (_, i) => ({
+        value: i + 1,
+        label: String(i + 1),
+      }));
+      bindWheelColumn(hourWheel, hours, (idx) => {
+        tpState.hour12 = idx + 1;
+      });
+
+      const minutes = Array.from({ length: 60 }, (_, i) => ({
+        value: i,
+        label: String(i).padStart(2, '0'),
+      }));
+      bindWheelColumn(minuteWheel, minutes, (idx) => {
+        tpState.minute = idx;
+      });
+
+      document.getElementById('alarm-time-trigger').addEventListener('click', openTimePicker);
+      document.getElementById('tp-cancel-btn').addEventListener('click', closeTimePicker);
+      document.getElementById('time-picker-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'time-picker-modal') closeTimePicker();
+      });
+
+      document.getElementById('tp-clear-btn').addEventListener('click', () => {
+        setAlarmTimeValue('');
+        closeTimePicker();
+        showToast('알림 시간을 해제했어요');
+      });
+
+      document.getElementById('tp-confirm-btn').addEventListener('click', () => {
+        const hhmm = compose12To24(tpState.ampm, tpState.hour12, tpState.minute);
+        setAlarmTimeValue(hhmm);
+        closeTimePicker();
+      });
+
+      document.getElementById('tp-presets').addEventListener('click', (e) => {
+        const chip = e.target.closest('.tp-chip');
+        if (!chip) return;
+        const preset = chip.dataset.preset || '';
+        let targetHhmm = preset;
+        if (preset.startsWith('relative:')) {
+          const offsetMin = Number(preset.split(':')[1]) || 30;
+          const d = new Date(Date.now() + offsetMin * 60000);
+          targetHhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+        const parsed = parse24To12(targetHhmm);
+        if (!parsed) return;
+        tpState.ampm = parsed.ampm;
+        tpState.hour12 = parsed.hour12;
+        tpState.minute = parsed.minute;
+        syncWheelsToState(true);
+      });
+    }
+
+    function openTimePicker() {
+      initTimePicker();
+      const currentVal = document.getElementById('input-alarm-time').value;
+      const initialHhmm = normalizeAlarmTime(currentVal) || getDefaultPickerTime();
+      const parsed = parse24To12(initialHhmm) || { ampm: 'AM', hour12: 9, minute: 0 };
+      tpState.ampm = parsed.ampm;
+      tpState.hour12 = parsed.hour12;
+      tpState.minute = parsed.minute;
+
+      const clearBtn = document.getElementById('tp-clear-btn');
+      if (clearBtn) {
+        clearBtn.style.visibility = currentVal ? 'visible' : 'hidden';
+      }
+
+      const modal = document.getElementById('time-picker-modal');
+      modal.classList.add('open');
+      syncWheelsToState(false);
+      requestAnimationFrame(() => syncWheelsToState(false));
+    }
+
+    function closeTimePicker() {
+      const modal = document.getElementById('time-picker-modal');
+      if (modal) modal.classList.remove('open');
     }
 
     /* =========================================================================
@@ -2464,9 +2967,11 @@
         if (e.target.id === 'editor-modal') closeEditor();
       });
 
+      initTimePicker();
+
       document.getElementById('clear-schedule-btn').addEventListener('click', () => {
         document.getElementById('input-schedule-date').value = '';
-        document.getElementById('input-alarm-time').value = '';
+        setAlarmTimeValue('');
         showToast('일정과 알림을 비웠어요');
       });
 
