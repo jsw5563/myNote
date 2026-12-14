@@ -78,6 +78,21 @@
       padding: 0 20px;
     }
 
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-app-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      object-fit: cover;
+      box-shadow: var(--shadow-card);
+      flex-shrink: 0;
+    }
+
     /* Header */
     header {
       position: sticky;
@@ -865,7 +880,10 @@
   <div class="app-container">
     <header>
       <div class="header-top">
-        <h1 class="app-title">마이노트</h1>
+        <div class="header-brand">
+          <img src="icon-192.png" alt="마이노트 아이콘" class="header-app-icon" />
+          <h1 class="app-title">마이노트</h1>
+        </div>
         <div class="header-actions">
           <button class="icon-btn" id="themeToggleBtn" aria-label="테마 전환" title="다크모드 전환">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="themeIcon">
