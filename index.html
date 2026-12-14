@@ -4,12 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="color-scheme" content="only light" id="color-scheme-meta" />
-  <meta name="supported-color-schemes" content="light dark" />
   <meta name="theme-color" content="#F2F4F6" id="theme-color-meta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="status-bar-meta" />
   <meta name="apple-mobile-web-app-title" content="마이노트" />
   <title>마이노트</title>
+
+  <script>
+    (function () {
+      var isDark = false;
+      try {
+        isDark = localStorage.getItem('mynote-standalone-theme') === 'dark';
+      } catch (e) {}
+      var html = document.documentElement;
+      html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      html.classList.toggle('dark', isDark);
+      html.style.colorScheme = isDark ? 'dark' : 'only light';
+
+      var schemeMeta = document.getElementById('color-scheme-meta');
+      if (schemeMeta) schemeMeta.setAttribute('content', isDark ? 'dark' : 'only light');
+
+      var themeMeta = document.getElementById('theme-color-meta');
+      if (themeMeta) themeMeta.setAttribute('content', isDark ? '#101012' : '#F2F4F6');
+
+      var statusMeta = document.getElementById('status-bar-meta');
+      if (statusMeta) statusMeta.setAttribute('content', isDark ? 'black' : 'default');
+    })();
+  </script>
 
   <link id="app-favicon" rel="icon" type="image/png" href="favicon.png" />
   <link id="app-touch-icon" rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
@@ -19,7 +40,8 @@
     /* =========================================================================
        100% 순수 내장형 디자인 시스템 (외부 CDN 의존성 0%)
        ========================================================================= */
-    :root {
+    :root,
+    html[data-theme="light"] {
       --bg-page: #F2F4F6;
       --bg-surface: #FFFFFF;
       --bg-field: #F2F4F6;
@@ -42,7 +64,31 @@
       forced-color-adjust: none;
     }
 
-    html.dark {
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) {
+        --bg-page: #101012;
+        --bg-surface: #1E1E24;
+        --bg-field: #141418;
+        --bg-tab-bar: #1E1E24;
+        --bg-tab-active: #2C2E36;
+        --text-main: #F9FAFB;
+        --text-sub: #B0B8C1;
+        --text-muted: #6B7684;
+        --toss-blue: #3182F6;
+        --toss-blue-dark: #4593FC;
+        --toss-blue-soft: rgba(49, 130, 246, 0.2);
+        --danger: #F04452;
+        --danger-soft: rgba(240, 68, 82, 0.18);
+        --border-light: rgba(255, 255, 255, 0.07);
+        --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.3);
+        --shadow-fab: 0 8px 24px rgba(49, 130, 246, 0.42);
+        color-scheme: dark;
+        forced-color-adjust: none;
+      }
+    }
+
+    html.dark,
+    html[data-theme="dark"] {
       --bg-page: #101012;
       --bg-surface: #1E1E24;
       --bg-field: #141418;
@@ -59,8 +105,30 @@
       --border-light: rgba(255, 255, 255, 0.07);
       --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.3);
       --shadow-fab: 0 8px 24px rgba(49, 130, 246, 0.42);
-      color-scheme: only dark;
+      color-scheme: dark;
       forced-color-adjust: none;
+    }
+
+    html:not(.dark),
+    html:not(.dark) body,
+    html:not(.dark) input,
+    html:not(.dark) textarea,
+    html[data-theme="light"],
+    html[data-theme="light"] body,
+    html[data-theme="light"] input,
+    html[data-theme="light"] textarea {
+      color-scheme: only light;
+    }
+
+    html.dark,
+    html.dark body,
+    html.dark input,
+    html.dark textarea,
+    html[data-theme="dark"],
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] textarea {
+      color-scheme: dark;
     }
 
     * {
@@ -954,6 +1022,11 @@
       transform: scale(0.985);
     }
 
+    .btn-save-cta:disabled {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
     /* 전체화면 사진 뷰어 & 삭제 확인창 */
     .center-modal {
       position: fixed;
@@ -1052,15 +1125,18 @@
       background-color: #22262C;
       color: #FFFFFF;
       padding: 12px 20px;
-      border-radius: 999px;
+      border-radius: 24px;
       font-size: 14px;
       font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
       display: none;
       align-items: center;
+      justify-content: center;
       gap: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      white-space: nowrap;
-      max-width: 90%;
+      white-space: normal;
+      max-width: min(92vw, 440px);
     }
 
     .toast.show {
@@ -1070,6 +1146,8 @@
     .toast-undo {
       color: #64A8FF;
       font-weight: 800;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -1289,6 +1367,7 @@
     const DB_NAME = 'MyNoteStandaloneDB';
     const STORE_NAME = 'memos';
     const FALLBACK_KEY = 'mynote_standalone_v1';
+    const IDB_TIMEOUT_MS = 4000;
 
     let db = null;
     let memos = [];
@@ -1298,6 +1377,20 @@
     let draftPhotos = [];
     let toastTimer = null;
     let lastUndoAction = null;
+    let editorSessionId = 0;
+    let photoProcessingQueue = Promise.resolve();
+    let pendingPhotoJobs = 0;
+    let isSavingMemo = false;
+
+    function readFallbackMemos() {
+      try {
+        const raw = localStorage.getItem(FALLBACK_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
 
     function openDatabase() {
       return new Promise((resolve) => {
@@ -1305,6 +1398,15 @@
           resolve(null);
           return;
         }
+        let settled = false;
+        const finish = (result) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(result);
+        };
+        const timer = setTimeout(() => finish(null), IDB_TIMEOUT_MS);
+
         try {
           const req = indexedDB.open(DB_NAME, 1);
           req.onupgradeneeded = (e) => {
@@ -1314,12 +1416,22 @@
             }
           };
           req.onsuccess = (e) => {
-            db = e.target.result;
-            resolve(db);
+            const database = e.target.result;
+            database.onversionchange = () => {
+              try { database.close(); } catch {}
+              db = null;
+            };
+            if (settled) {
+              try { database.close(); } catch {}
+              return;
+            }
+            db = database;
+            finish(db);
           };
-          req.onerror = () => resolve(null);
+          req.onerror = () => finish(null);
+          req.onblocked = () => finish(null);
         } catch {
-          resolve(null);
+          finish(null);
         }
       });
     }
@@ -1327,27 +1439,45 @@
     function syncFallback() {
       try {
         localStorage.setItem(FALLBACK_KEY, JSON.stringify(memos));
-      } catch (e) {}
+        return 'full';
+      } catch (e) {
+        try {
+          const textOnlyMemos = memos.map((m) => ({
+            ...m,
+            photos: [],
+          }));
+          localStorage.setItem(FALLBACK_KEY, JSON.stringify(textOnlyMemos));
+          return 'text-only';
+        } catch {
+          return 'failed';
+        }
+      }
     }
 
     function getAllMemos() {
       return new Promise((resolve) => {
         if (!db) {
-          try {
-            const raw = localStorage.getItem(FALLBACK_KEY);
-            resolve(raw ? JSON.parse(raw) : []);
-          } catch {
-            resolve([]);
-          }
+          resolve(readFallbackMemos());
           return;
         }
+        let settled = false;
+        const finish = (result) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(result);
+        };
+        const timer = setTimeout(() => finish(readFallbackMemos()), IDB_TIMEOUT_MS);
+
         try {
           const tx = db.transaction(STORE_NAME, 'readonly');
           const req = tx.objectStore(STORE_NAME).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => resolve([]);
+          req.onsuccess = () => finish(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => finish(readFallbackMemos());
+          tx.onerror = () => finish(readFallbackMemos());
+          tx.onabort = () => finish(readFallbackMemos());
         } catch {
-          resolve([]);
+          finish(readFallbackMemos());
         }
       });
     }
@@ -1359,13 +1489,24 @@
           resolve(memo);
           return;
         }
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(memo);
+        };
+        const timer = setTimeout(finish, IDB_TIMEOUT_MS);
+
         try {
           const tx = db.transaction(STORE_NAME, 'readwrite');
           const req = tx.objectStore(STORE_NAME).put(memo);
-          req.onsuccess = () => resolve(memo);
-          req.onerror = () => resolve(memo);
+          tx.oncomplete = finish;
+          tx.onerror = finish;
+          tx.onabort = finish;
+          req.onerror = finish;
         } catch {
-          resolve(memo);
+          finish();
         }
       });
     }
@@ -1377,13 +1518,24 @@
           resolve();
           return;
         }
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(finish, IDB_TIMEOUT_MS);
+
         try {
           const tx = db.transaction(STORE_NAME, 'readwrite');
           const req = tx.objectStore(STORE_NAME).delete(id);
-          req.onsuccess = () => resolve();
-          req.onerror = () => resolve();
+          tx.oncomplete = finish;
+          tx.onerror = finish;
+          tx.onabort = finish;
+          req.onerror = finish;
         } catch {
-          resolve();
+          finish();
         }
       });
     }
@@ -1457,29 +1609,147 @@
     /* =========================================================================
        2. 이미지 자동 압축
        ========================================================================= */
-    function compressImage(file, maxWidth = 960, quality = 0.75) {
+    function loadImageWithTimeout(src, timeoutMs = 12000) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        let settled = false;
+        const cleanup = () => {
+          clearTimeout(timer);
+          img.onload = null;
+          img.onerror = null;
+        };
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          try { img.src = ''; } catch {}
+          reject(new Error('이미지 로드 시간 초과'));
+        }, timeoutMs);
+
+        img.onload = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(img);
+        };
+        img.onerror = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('이미지 로드 실패'));
+        };
+        img.src = src;
+      });
+    }
+
+    function readFileAsDataURLWithTimeout(file, timeoutMs = 12000) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = () => reject(new Error('이미지 로드 실패'));
-          img.src = e.target.result;
+        let settled = false;
+        const cleanup = () => {
+          clearTimeout(timer);
+          reader.onload = null;
+          reader.onerror = null;
+          reader.onabort = null;
         };
-        reader.onerror = () => reject(new Error('파일 읽기 실패'));
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          try { reader.abort(); } catch {}
+          reject(new Error('파일 읽기 시간 초과'));
+        }, timeoutMs);
+
+        reader.onload = (e) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(e.target.result);
+        };
+        reader.onerror = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('파일 읽기 실패'));
+        };
+        reader.onabort = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('파일 읽기 중단'));
+        };
         reader.readAsDataURL(file);
       });
+    }
+
+    async function compressImage(file, maxSide = 960, quality = 0.75, timeoutMs = 15000) {
+      let overallTimer = null;
+      const timeoutPromise = new Promise((_, reject) => {
+        overallTimer = setTimeout(() => reject(new Error('이미지 압축 시간 초과')), timeoutMs);
+      });
+
+      const workPromise = (async () => {
+        let img = null;
+
+        if (window.URL && typeof URL.createObjectURL === 'function') {
+          let objectUrl = null;
+          try {
+            objectUrl = URL.createObjectURL(file);
+            img = await loadImageWithTimeout(objectUrl, timeoutMs);
+          } catch {
+            img = null;
+          } finally {
+            if (objectUrl) {
+              try { URL.revokeObjectURL(objectUrl); } catch {}
+            }
+          }
+        }
+
+        if (!img) {
+          const dataUrl = await readFileAsDataURLWithTimeout(file, timeoutMs);
+          img = await loadImageWithTimeout(dataUrl, timeoutMs);
+        }
+
+        let width = img.naturalWidth || img.width || 0;
+        let height = img.naturalHeight || img.height || 0;
+        if (!width || !height) {
+          throw new Error('유효하지 않은 이미지 크기');
+        }
+
+        const longestSide = Math.max(width, height);
+        if (longestSide > maxSide) {
+          const ratio = maxSide / longestSide;
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+
+        const canvas = document.createElement('canvas');
+        try {
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            throw new Error('캔버스 컨텍스트 생성 실패');
+          }
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          const output = canvas.toDataURL('image/jpeg', quality);
+          if (!output || output === 'data:,') {
+            throw new Error('이미지 인코딩 실패');
+          }
+          return output;
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      })();
+
+      try {
+        return await Promise.race([workPromise, timeoutPromise]);
+      } finally {
+        clearTimeout(overallTimer);
+      }
     }
 
     /* =========================================================================
@@ -1531,13 +1801,25 @@
       return div.innerHTML;
     }
 
+    function normalizeAlarmTime(timeStr) {
+      if (!timeStr || typeof timeStr !== 'string') return '';
+      const trimmed = timeStr.trim();
+      const match = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+      if (!match) return '';
+      const hh = Number(match[1]);
+      const mm = Number(match[2]);
+      if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return '';
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
     function getSchedule(memo) {
+      const normalizedTime = normalizeAlarmTime(memo.alarmTime || '');
       if (memo.scheduleDate) {
-        return { date: memo.scheduleDate, time: memo.alarmTime || '' };
+        return { date: memo.scheduleDate, time: normalizedTime };
       }
       const d = new Date(memo.createdAt || Date.now());
       const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      return { date, time: memo.alarmTime || '' };
+      return { date, time: normalizedTime };
     }
 
     function formatScheduleBadge(memo) {
@@ -1830,7 +2112,7 @@
       );
     }
 
-    function showToast(msg, undoCb = null) {
+    function showToast(msg, undoCb = null, duration = 3200) {
       const toast = document.getElementById('toast');
       const msgEl = document.getElementById('toast-message');
       const undoBtn = document.getElementById('toast-undo-btn');
@@ -1841,22 +2123,47 @@
 
       toast.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    function requestNotificationPermissionSafely() {
+      try {
+        if (!('Notification' in window) || typeof Notification.requestPermission !== 'function') {
+          return;
+        }
+        if (Notification.permission !== 'default') {
+          return;
+        }
+        const maybePromise = Notification.requestPermission(() => {});
+        if (maybePromise && typeof maybePromise.catch === 'function') {
+          maybePromise.catch(() => {});
+        }
+      } catch {}
     }
 
     /* =========================================================================
        7. 메모 작성/수정 모달
        ========================================================================= */
     function openEditor(id = null) {
+      editorSessionId++;
+      pendingPhotoJobs = 0;
+      photoProcessingQueue = Promise.resolve();
+      isSavingMemo = false;
       editingMemoId = id;
       const modal = document.getElementById('editor-modal');
       const titleLabel = document.getElementById('editor-title-label');
       const deleteBtn = document.getElementById('editor-delete-btn');
+      const saveBtn = document.getElementById('editor-save-btn');
       const inputTitle = document.getElementById('input-title');
       const inputContent = document.getElementById('input-content');
       const inputPinned = document.getElementById('input-pinned');
       const inputScheduleDate = document.getElementById('input-schedule-date');
       const inputAlarmTime = document.getElementById('input-alarm-time');
+
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '저장하기';
+      }
 
       if (id) {
         const memo = memos.find((m) => m.id === id);
@@ -1887,9 +2194,17 @@
     }
 
     function closeEditor() {
+      editorSessionId++;
+      pendingPhotoJobs = 0;
+      photoProcessingQueue = Promise.resolve();
       document.getElementById('editor-modal').classList.remove('open');
       editingMemoId = null;
       draftPhotos = [];
+      const saveBtn = document.getElementById('editor-save-btn');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '저장하기';
+      }
     }
 
     function renderDraftPhotos() {
@@ -1919,72 +2234,98 @@
     }
 
     async function saveMemo() {
-      const title = document.getElementById('input-title').value.trim();
-      const content = document.getElementById('input-content').value.trim();
-      const isPinned = document.getElementById('input-pinned').checked;
-      let scheduleDate = document.getElementById('input-schedule-date').value;
-      const alarmTime = document.getElementById('input-alarm-time').value;
-
-      if (!title && !content && draftPhotos.length === 0) {
-        showToast('제목이나 내용을 입력해 주세요');
-        return;
+      if (isSavingMemo) return;
+      const sessionId = editorSessionId;
+      const saveBtn = document.getElementById('editor-save-btn');
+      isSavingMemo = true;
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = pendingPhotoJobs > 0 ? '사진 처리 후 저장 중...' : '저장 중...';
       }
 
-      if (alarmTime && !scheduleDate) {
-        scheduleDate = getTodayStr();
-      }
-
-      if (alarmTime && 'Notification' in window && Notification.permission === 'default') {
-        try { await Notification.requestPermission(); } catch {}
-      }
-
-      const now = Date.now();
-      let memoToSave;
-
-      if (editingMemoId) {
-        const existing = memos.find((m) => m.id === editingMemoId);
-        const wasPinned = existing.isPinned;
-        let orderNo = existing.orderNo || 1;
-        if (isPinned && !wasPinned) {
-          orderNo = getPinnedIncomplete().length + 1;
+      try {
+        if (pendingPhotoJobs > 0) {
+          showToast('사진 처리를 마무리한 뒤 저장하고 있어요...');
+          await photoProcessingQueue;
+          if (sessionId !== editorSessionId) return;
         }
-        const scheduleChanged = existing.scheduleDate !== scheduleDate || existing.alarmTime !== alarmTime;
 
-        memoToSave = {
-          ...existing,
-          title: title || '제목 없음',
-          content,
-          isPinned,
-          orderNo,
-          scheduleDate,
-          alarmTime,
-          notified: scheduleChanged ? false : Boolean(existing.notified),
-          photos: [...draftPhotos],
-          updatedAt: now,
-        };
-        memos = memos.map((m) => (m.id === editingMemoId ? memoToSave : m));
-      } else {
-        memoToSave = {
-          id: 'memo-' + now + '-' + Math.random().toString(36).slice(2, 7),
-          title: title || '제목 없음',
-          content,
-          isCompleted: false,
-          isPinned,
-          orderNo: isPinned ? getPinnedIncomplete().length + 1 : 1,
-          scheduleDate,
-          alarmTime,
-          notified: false,
-          photos: [...draftPhotos],
-          createdAt: now,
-          updatedAt: now,
-        };
-        memos.unshift(memoToSave);
+        const title = document.getElementById('input-title').value.trim();
+        const content = document.getElementById('input-content').value.trim();
+        const isPinned = document.getElementById('input-pinned').checked;
+        let scheduleDate = document.getElementById('input-schedule-date').value;
+        const alarmTime = normalizeAlarmTime(document.getElementById('input-alarm-time').value);
+
+        if (!title && !content && draftPhotos.length === 0) {
+          showToast('제목이나 내용을 입력해 주세요');
+          return;
+        }
+
+        if (alarmTime && !scheduleDate) {
+          scheduleDate = getTodayStr();
+        }
+
+        const now = Date.now();
+        let memoToSave;
+        const existing = editingMemoId ? memos.find((m) => m.id === editingMemoId) : null;
+
+        if (editingMemoId && existing) {
+          const wasPinned = existing.isPinned;
+          let orderNo = existing.orderNo || 1;
+          if (isPinned && !wasPinned) {
+            orderNo = getPinnedIncomplete().length + 1;
+          }
+          const prevAlarmTime = normalizeAlarmTime(existing.alarmTime || '');
+          const scheduleChanged = existing.scheduleDate !== scheduleDate || prevAlarmTime !== alarmTime;
+
+          memoToSave = {
+            ...existing,
+            title: title || '제목 없음',
+            content,
+            isPinned,
+            orderNo,
+            scheduleDate,
+            alarmTime,
+            notified: scheduleChanged ? false : Boolean(existing.notified),
+            photos: [...draftPhotos],
+            updatedAt: now,
+          };
+          memos = memos.map((m) => (m.id === editingMemoId ? memoToSave : m));
+        } else {
+          memoToSave = {
+            id: 'memo-' + now + '-' + Math.random().toString(36).slice(2, 7),
+            title: title || '제목 없음',
+            content,
+            isCompleted: false,
+            isPinned,
+            orderNo: isPinned ? getPinnedIncomplete().length + 1 : 1,
+            scheduleDate,
+            alarmTime,
+            notified: false,
+            photos: [...draftPhotos],
+            createdAt: now,
+            updatedAt: now,
+          };
+          memos.unshift(memoToSave);
+        }
+
+        await putMemo(memoToSave);
+        if (sessionId !== editorSessionId) return;
+
+        closeEditor();
+        renderApp();
+        showToast(alarmTime ? `저장했어요 (${alarmTime} 알림 설정됨)` : '저장했어요');
+
+        if (alarmTime) {
+          requestNotificationPermissionSafely();
+        }
+      } finally {
+        isSavingMemo = false;
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '저장하기';
+        }
       }
-
-      await putMemo(memoToSave);
-      closeEditor();
-      renderApp();
-      showToast(alarmTime ? `저장했어요 (${alarmTime} 알림 설정됨)` : '저장했어요');
     }
 
     /* =========================================================================
@@ -2024,38 +2365,64 @@
     /* =========================================================================
        9. 라이트 / 다크 모드 전환
        ========================================================================= */
+    function isSamsungDarkForcedEnv() {
+      const ua = navigator.userAgent || '';
+      const isSamsungBrowser = /SamsungBrowser/i.test(ua);
+      const isSystemDark = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+      );
+      return isSamsungBrowser && isSystemDark;
+    }
+
     function applyTheme(isDark) {
       const htmlEl = document.documentElement;
       const bodyEl = document.body;
       const headerEl = document.getElementById('app-header');
       const schemeMeta = document.getElementById('color-scheme-meta');
       const themeMeta = document.getElementById('theme-color-meta');
+      const statusMeta = document.getElementById('status-bar-meta');
       const iconEl = document.getElementById('theme-icon');
       const labelEl = document.getElementById('theme-label');
+      const schemeValue = isDark ? 'dark' : 'only light';
+
+      htmlEl.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      htmlEl.classList.toggle('dark', isDark);
+      htmlEl.style.colorScheme = schemeValue;
+      if (bodyEl) bodyEl.style.colorScheme = schemeValue;
+      document.querySelectorAll('input, textarea').forEach((el) => {
+        el.style.colorScheme = schemeValue;
+      });
+      if (schemeMeta) schemeMeta.setAttribute('content', schemeValue);
 
       if (isDark) {
-        htmlEl.classList.add('dark');
-        htmlEl.style.colorScheme = 'only dark';
-        if (schemeMeta) schemeMeta.setAttribute('content', 'only dark');
-        bodyEl.style.setProperty('background-color', '#101012', 'important');
-        bodyEl.style.setProperty('color', '#F9FAFB', 'important');
+        htmlEl.style.setProperty('background-color', '#101012', 'important');
+        htmlEl.style.setProperty('color', '#F9FAFB', 'important');
+        if (bodyEl) {
+          bodyEl.style.setProperty('background-color', '#101012', 'important');
+          bodyEl.style.setProperty('color', '#F9FAFB', 'important');
+        }
         if (headerEl) headerEl.style.backgroundColor = '#101012';
         if (themeMeta) themeMeta.setAttribute('content', '#101012');
+        if (statusMeta) statusMeta.setAttribute('content', 'black');
         if (iconEl) iconEl.textContent = '☀️';
         if (labelEl) labelEl.textContent = '라이트';
       } else {
-        htmlEl.classList.remove('dark');
-        htmlEl.style.colorScheme = 'only light';
-        if (schemeMeta) schemeMeta.setAttribute('content', 'only light');
-        bodyEl.style.setProperty('background-color', '#F2F4F6', 'important');
-        bodyEl.style.setProperty('color', '#191F28', 'important');
+        htmlEl.style.setProperty('background-color', '#F2F4F6', 'important');
+        htmlEl.style.setProperty('color', '#191F28', 'important');
+        if (bodyEl) {
+          bodyEl.style.setProperty('background-color', '#F2F4F6', 'important');
+          bodyEl.style.setProperty('color', '#191F28', 'important');
+        }
         if (headerEl) headerEl.style.backgroundColor = '#F2F4F6';
         if (themeMeta) themeMeta.setAttribute('content', '#F2F4F6');
+        if (statusMeta) statusMeta.setAttribute('content', 'default');
         if (iconEl) iconEl.textContent = '🌙';
         if (labelEl) labelEl.textContent = '다크';
       }
 
-      localStorage.setItem('mynote-standalone-theme', isDark ? 'dark' : 'light');
+      try {
+        localStorage.setItem('mynote-standalone-theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
     }
 
     /* =========================================================================
@@ -2065,13 +2432,24 @@
       // 정적 3D 메모지 아이콘(favicon.png, apple-touch-icon.png, icon-192.png, manifest.json)을 그대로 사용합니다.
       // generateAppIcons()는 캔버스로 그린 아이콘으로 파비콘/터치 아이콘 href를 덮어쓰므로 호출하지 않습니다.
       // generateAppIcons();
-      const savedTheme = localStorage.getItem('mynote-standalone-theme');
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem('mynote-standalone-theme');
+      } catch (e) {}
       applyTheme(savedTheme === 'dark');
 
       document.getElementById('theme-toggle-btn').addEventListener('click', () => {
         const nextIsDark = !document.documentElement.classList.contains('dark');
         applyTheme(nextIsDark);
-        showToast(nextIsDark ? '다크 모드로 전환했어요' : '라이트 모드로 전환했어요');
+        if (!nextIsDark && isSamsungDarkForcedEnv()) {
+          showToast(
+            '라이트 모드로 전환했어요 · 화면이 어둡다면 삼성 인터넷 메뉴에서 웹사이트 다크 모드를 꺼주세요',
+            null,
+            5200
+          );
+        } else {
+          showToast(nextIsDark ? '다크 모드로 전환했어요' : '라이트 모드로 전환했어요');
+        }
       });
 
       document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -2092,22 +2470,56 @@
         showToast('일정과 알림을 비웠어요');
       });
 
-      document.getElementById('input-photos').addEventListener('change', async (e) => {
+      document.getElementById('input-photos').addEventListener('change', (e) => {
         const files = Array.from(e.target.files || []);
+        e.target.value = '';
         if (files.length === 0) return;
 
-        showToast('사진을 불러오고 있어요...');
-        let count = 0;
-        for (const file of files) {
-          try {
-            const compressed = await compressImage(file, 960, 0.75);
-            draftPhotos.push(compressed);
-            count++;
-          } catch {}
-        }
-        renderDraftPhotos();
-        if (count > 0) showToast(`사진 ${count}장을 추가했어요`);
-        e.target.value = '';
+        const sessionId = editorSessionId;
+        pendingPhotoJobs++;
+
+        const processBatch = async () => {
+          if (sessionId !== editorSessionId) return;
+          if (!isSavingMemo) {
+            showToast('사진을 불러오고 있어요...');
+          }
+
+          let successCount = 0;
+          let failCount = 0;
+
+          for (const file of files) {
+            if (sessionId !== editorSessionId) return;
+            try {
+              const compressed = await compressImage(file, 960, 0.75);
+              if (sessionId !== editorSessionId) return;
+              draftPhotos.push(compressed);
+              successCount++;
+              renderDraftPhotos();
+            } catch {
+              failCount++;
+            }
+          }
+
+          if (sessionId !== editorSessionId) return;
+          renderDraftPhotos();
+
+          if (successCount > 0 && failCount > 0) {
+            showToast(`사진 ${successCount}장 추가, ${failCount}장은 불러오지 못했어요`, null, 3800);
+          } else if (successCount > 0 && !isSavingMemo) {
+            showToast(`사진 ${successCount}장을 추가했어요`);
+          } else if (failCount > 0) {
+            showToast('사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요', null, 3800);
+          }
+        };
+
+        photoProcessingQueue = photoProcessingQueue
+          .catch(() => {})
+          .then(processBatch)
+          .finally(() => {
+            if (sessionId === editorSessionId) {
+              pendingPhotoJobs = Math.max(0, pendingPhotoJobs - 1);
+            }
+          });
       });
 
       document.getElementById('lightbox-close-btn').addEventListener('click', () => {
@@ -2128,8 +2540,9 @@
       });
       document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
         if (!editingMemoId) return;
-        await removeMemoDB(editingMemoId);
-        memos = memos.filter((m) => m.id !== editingMemoId);
+        const targetId = editingMemoId;
+        memos = memos.filter((m) => m.id !== targetId);
+        await removeMemoDB(targetId);
         document.getElementById('confirm-modal').classList.remove('open');
         closeEditor();
         renderApp();
