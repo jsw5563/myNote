@@ -237,10 +237,10 @@
       transform: scale(0.94);
     }
 
-    /* 3단 세그먼트 탭 */
+    /* 2단 세그먼트 탭 */
     .tab-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 4px;
       padding: 4px;
       border-radius: 16px;
@@ -525,154 +525,6 @@
     .empty-desc {
       font-size: 14px;
       color: var(--text-muted);
-    }
-
-    /* 위젯 미리보기 */
-    .widget-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 4px;
-    }
-
-    .widget-size-switch {
-      background-color: var(--bg-surface);
-      padding: 4px;
-      border-radius: 12px;
-      display: inline-flex;
-      gap: 4px;
-    }
-
-    .size-btn {
-      padding: 5px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .size-btn.active {
-      background-color: var(--toss-blue-soft);
-      color: var(--toss-blue);
-    }
-
-    .widget-wallpaper {
-      border-radius: 32px;
-      padding: 16px;
-      background: linear-gradient(135deg, rgba(49, 130, 246, 0.16), rgba(100, 168, 255, 0.08));
-    }
-
-    .widget-card {
-      background-color: var(--bg-surface);
-      border-radius: 26px;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
-    }
-
-    .widget-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      margin-bottom: 6px;
-      border-bottom: 1px solid var(--border-light);
-    }
-
-    .widget-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .widget-count-pill {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background-color: var(--toss-blue-soft);
-      color: var(--toss-blue);
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .widget-quick-add {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background-color: var(--bg-field);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .widget-row {
-      padding: 12px 0;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid var(--border-light);
-    }
-
-    .widget-row:last-child {
-      border-bottom: none;
-    }
-
-    .widget-check {
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      border-radius: 50%;
-      border: 2px solid #D1D6DB;
-    }
-
-    .widget-row-info {
-      flex: 1;
-      min-width: 0;
-      cursor: pointer;
-    }
-
-    .widget-row-title-line {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .widget-pin-tag {
-      padding: 2px 6px;
-      border-radius: 6px;
-      background-color: var(--toss-blue-soft);
-      color: var(--toss-blue);
-      font-size: 10px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .widget-row-title {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .widget-row-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
-    }
-
-    .widget-more-btn {
-      width: 100%;
-      margin-top: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-light);
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--toss-blue);
     }
 
     /* 플로팅 새 메모 버튼 */
@@ -1387,9 +1239,6 @@
           <span>할 일</span>
           <span class="tab-badge" id="badge-todo">0</span>
         </button>
-        <button type="button" class="tab-btn" data-tab="widget">
-          <span>위젯</span>
-        </button>
         <button type="button" class="tab-btn" data-tab="done">
           <span>완료됨</span>
           <span class="tab-badge" id="badge-done">0</span>
@@ -1635,7 +1484,6 @@
     let db = null;
     let memos = [];
     let currentTab = 'todo';
-    let widgetSize = '4x4';
     let editingMemoId = null;
     let draftPhotos = [];
     let toastTimer = null;
@@ -1644,6 +1492,8 @@
     let photoProcessingQueue = Promise.resolve();
     let pendingPhotoJobs = 0;
     let isSavingMemo = false;
+    let appReady = false;
+    let pendingNativeAction = null;
 
     function readFallbackMemos() {
       try {
@@ -2136,13 +1986,13 @@
       updateHeaderAndTabs();
       const container = document.getElementById('main-content');
 
-      if (currentTab === 'todo') {
-        renderTodoTab(container);
-      } else if (currentTab === 'widget') {
-        renderWidgetTab(container);
-      } else {
+      if (currentTab === 'done') {
         renderDoneTab(container);
+      } else {
+        currentTab = 'todo';
+        renderTodoTab(container);
       }
+      syncNativeWidget();
     }
 
     function renderTodoTab(container) {
@@ -2278,76 +2128,55 @@
       `;
     }
 
-    function renderWidgetTab(container) {
-      const list = getSortedIncomplete();
-      const maxItems = widgetSize === '4x2' ? 3 : 6;
-      const visible = list.slice(0, maxItems);
-      const hiddenCount = Math.max(0, list.length - maxItems);
-
-      container.innerHTML = `
-        <div class="section-group">
-          <div class="widget-controls">
-            <span class="section-hint">갤럭시 홈 위젯 미리보기</span>
-            <div class="widget-size-switch">
-              <button type="button" class="size-btn ${widgetSize === '4x2' ? 'active' : ''}" onclick="setWidgetSize('4x2')">4×2</button>
-              <button type="button" class="size-btn ${widgetSize === '4x4' ? 'active' : ''}" onclick="setWidgetSize('4x4')">4×4</button>
-            </div>
-          </div>
-
-          <div class="widget-wallpaper">
-            <div class="widget-card">
-              <div class="widget-top">
-                <div class="widget-title-wrap">
-                  <span>마이노트</span>
-                  <span class="widget-count-pill">${list.length}</span>
-                </div>
-                <button type="button" class="widget-quick-add" onclick="openEditor(null)" aria-label="빠른 추가">+</button>
-              </div>
-
-              ${visible.length === 0 ? `
-                <div style="padding:36px 0; text-align:center; font-size:13px; color:var(--text-muted);">표시할 미완료 메모가 없어요</div>
-              ` : `
-                <div>
-                  ${visible.map((m) => {
-                    const photoCount = (m.photos && m.photos.length) || 0;
-                    const scheduleText = formatScheduleBadge(m);
-                    return `
-                      <div class="widget-row">
-                        <button type="button" class="widget-check" onclick="toggleComplete('${m.id}')" aria-label="완료"></button>
-                        <div class="widget-row-info" onclick="openEditor('${m.id}')">
-                          <div class="widget-row-title-line">
-                            ${m.isPinned ? '<span class="widget-pin-tag">고정</span>' : ''}
-                            <div class="widget-row-title">${escapeHTML(m.title || '제목 없음')}</div>
-                          </div>
-                          ${(scheduleText || m.content) ? `
-                            <div class="widget-row-sub">
-                              ${scheduleText ? `${scheduleText} · ` : ''}${escapeHTML((m.content || '').replace(/\n/g, ' '))}
-                            </div>
-                          ` : ''}
-                        </div>
-                        ${photoCount > 0 ? `<span class="badge-schedule" onclick="openEditor('${m.id}')">📷 ${photoCount}</span>` : ''}
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              `}
-
-              ${hiddenCount > 0 ? `
-                <button type="button" class="widget-more-btn" onclick="switchTab('todo')">${hiddenCount}개 더 보기</button>
-              ` : ''}
-            </div>
-          </div>
-        </div>
-      `;
+    function syncNativeWidget() {
+      try {
+        if (!window.AndroidWidgetBridge || typeof window.AndroidWidgetBridge.syncState !== 'function') {
+          return;
+        }
+        const incomplete = getSortedIncomplete();
+        const isDark = document.documentElement.classList.contains('dark');
+        const payload = {
+          theme: isDark ? 'dark' : 'light',
+          totalCount: incomplete.length,
+          items: incomplete.slice(0, 30).map((m) => {
+            const { time } = getSchedule(m);
+            return {
+              id: String(m.id || ''),
+              title: String(m.title || '제목 없음'),
+              content: String((m.content || '').replace(/\s+/g, ' ').trim()).slice(0, 120),
+              isPinned: Boolean(m.isPinned),
+              scheduleText: formatScheduleBadge(m),
+              hasTime: Boolean(time),
+              photoCount: (m.photos && m.photos.length) || 0,
+            };
+          }),
+        };
+        window.AndroidWidgetBridge.syncState(JSON.stringify(payload));
+      } catch {}
     }
 
-    function setWidgetSize(sz) {
-      widgetSize = sz;
-      renderApp();
+    function executeNativeAction(action, memoId) {
+      if (action === 'new') {
+        currentTab = 'todo';
+        renderApp();
+        openEditor(null);
+      } else if (action === 'edit' && memoId) {
+        openEditor(memoId);
+      } else if (action === 'toggle' && memoId) {
+        toggleComplete(memoId);
+      }
     }
+
+    window.handleNativeAction = function (action, memoId = '') {
+      if (!appReady) {
+        pendingNativeAction = { action, memoId };
+        return;
+      }
+      executeNativeAction(action, memoId);
+    };
 
     function switchTab(tab) {
-      currentTab = tab;
+      currentTab = tab === 'done' ? 'done' : 'todo';
       renderApp();
     }
 
@@ -2926,6 +2755,9 @@
       try {
         localStorage.setItem('mynote-standalone-theme', isDark ? 'dark' : 'light');
       } catch (e) {}
+      if (appReady) {
+        syncNativeWidget();
+      }
     }
 
     /* =========================================================================
@@ -3065,8 +2897,22 @@
 
       await openDatabase();
       memos = await seedIfEmpty();
+      appReady = true;
       renderApp();
       startAlarmChecker();
+
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const urlAction = params.get('action');
+        const urlMemoId = params.get('memoId') || '';
+        if (pendingNativeAction) {
+          const act = pendingNativeAction;
+          pendingNativeAction = null;
+          executeNativeAction(act.action, act.memoId);
+        } else if (urlAction) {
+          executeNativeAction(urlAction, urlMemoId);
+        }
+      } catch {}
     });
   </script>
 </body>
