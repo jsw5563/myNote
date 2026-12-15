@@ -62,6 +62,10 @@ public class MainActivity extends Activity {
         requestNotificationPermissionIfNeeded();
 
         webView = new WebView(this);
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
 
         WidgetStore.WidgetState initialState = WidgetStore.loadState(this);
