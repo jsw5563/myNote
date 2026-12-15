@@ -246,11 +246,20 @@
       line-height: 1.25;
     }
 
-    .app-subtitle {
+    .app-today {
       font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    .app-subtitle {
+      font-size: 12.5px;
       font-weight: 500;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 2px;
+      line-height: 1.3;
     }
 
     /* 테마 전환 2단 세그먼트 스위치 (현재 활성 모드 표시) */
@@ -306,6 +315,7 @@
       border-radius: 12px;
       font-size: 14px;
       font-weight: 700;
+      line-height: 1;
       color: var(--text-muted);
       display: flex;
       align-items: center;
@@ -321,9 +331,16 @@
     }
 
     .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
       font-size: 11px;
       font-weight: 800;
-      padding: 2px 7px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
       border-radius: 999px;
       background-color: rgba(139, 149, 161, 0.16);
       color: var(--text-muted);
@@ -452,6 +469,38 @@
       color: var(--text-sub);
       font-size: 11px;
       font-weight: 600;
+    }
+
+    .badge-dday {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background-color: var(--toss-blue-soft);
+      color: var(--toss-blue);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-dday.is-today {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .badge-dday.is-past {
+      background-color: rgba(139, 149, 161, 0.16);
+      color: #6B7684;
+    }
+
+    html.dark .badge-dday.is-past,
+    html[data-theme="dark"] .badge-dday.is-past {
+      background-color: rgba(176, 184, 193, 0.15);
+      color: #9AA4B2;
     }
 
     .badge-alarm {
@@ -1770,6 +1819,7 @@
             <img class="app-logo" src="icon-192.png" alt="마이노트 아이콘" width="32" height="32" />
             <h1 class="app-title">마이노트</h1>
           </div>
+          <p class="app-today" id="header-today"></p>
           <p class="app-subtitle" id="header-subtitle">할 일을 불러오고 있어요</p>
         </div>
         <button type="button" class="theme-btn" id="theme-toggle-btn" role="group" aria-label="테마 전환">
@@ -2692,6 +2742,45 @@
       return formatKoreanDateWithDay(date);
     }
 
+    function formatTodayFullDate() {
+      const now = new Date();
+      return `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${KOREAN_DAYS[now.getDay()]}요일`;
+    }
+
+    function diffDaysFromToday(dateStr) {
+      const target = parseLocalDate(dateStr);
+      if (!target) return null;
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const targetUtc = Date.UTC(target.getFullYear(), target.getMonth(), target.getDate());
+      return Math.round((targetUtc - todayUtc) / 86400000);
+    }
+
+    function formatDDayBadge(memo) {
+      if (memo.isCompleted) return null;
+      const { date, endDate, isRange } = getSchedule(memo);
+      if (!date) return null;
+      const startDiff = diffDaysFromToday(date);
+      if (startDiff === null) return null;
+
+      if (isRange && endDate) {
+        const endDiff = diffDaysFromToday(endDate);
+        if (endDiff !== null && endDiff < 0) {
+          return { text: `D+${Math.abs(endDiff)}`, isToday: false, isPast: true };
+        }
+        if (startDiff <= 0 && (endDiff === null || endDiff >= 0)) {
+          return { text: 'D-DAY', isToday: true, isPast: false };
+        }
+        return { text: `D-${startDiff}`, isToday: false, isPast: false };
+      }
+
+      if (startDiff < 0) {
+        return { text: `D+${Math.abs(startDiff)}`, isToday: false, isPast: true };
+      }
+      if (startDiff === 0) return { text: 'D-DAY', isToday: true, isPast: false };
+      return { text: `D-${startDiff}`, isToday: false, isPast: false };
+    }
+
     function formatAlarmBadge(memo) {
       const { date, isRange, alarmDate, time } = getSchedule(memo);
       if (isRange || !time) return '';
@@ -2728,10 +2817,15 @@
     /* =========================================================================
        5. 화면 렌더링
        ========================================================================= */
+    let lastRenderedTodayStr = '';
+
     function updateHeaderAndTabs() {
       const todoCount = memos.filter((m) => !m.isCompleted).length;
       const doneCount = memos.filter((m) => m.isCompleted).length;
+      lastRenderedTodayStr = getTodayStr();
 
+      const todayEl = document.getElementById('header-today');
+      if (todayEl) todayEl.textContent = formatTodayFullDate();
       document.getElementById('badge-todo').textContent = todoCount;
       document.getElementById('badge-done').textContent = doneCount;
       document.getElementById('header-subtitle').textContent =
@@ -2787,8 +2881,8 @@
         html += `
           <section class="section-group">
             <div class="section-header">
-              <span class="section-title-pin">상단 고정 (${pinnedList.length})</span>
-              ${pinnedList.length > 1 ? '<span class="section-hint">▲▼ 버튼으로 순서 변경</span>' : ''}
+              <span class="section-title-pin">상단 고정</span>
+              <span class="section-hint">${pinnedList.length}개</span>
             </div>
             <div class="card-list">
               ${pinnedList.map((m, idx) => createCardHTML(m, idx, pinnedList.length)).join('')}
@@ -2848,12 +2942,16 @@
       const photoCount = (memo.photos && memo.photos.length) || 0;
       const firstPhoto = photoCount > 0 ? memo.photos[0] : null;
       const scheduleText = formatScheduleBadge(memo);
+      const ddayInfo = formatDDayBadge(memo);
       const alarmText = formatAlarmBadge(memo);
       const isPinnedActive = memo.isPinned && !memo.isCompleted;
 
       const pinBadge = isPinnedActive ? `<span class="badge-pin">고정됨</span>` : '';
       const scheduleBadge = scheduleText
         ? `<span class="badge-schedule">📅 ${scheduleText}</span>`
+        : '';
+      const ddayBadge = ddayInfo
+        ? `<span class="badge-dday ${ddayInfo.isToday ? 'is-today' : ddayInfo.isPast ? 'is-past' : ''}">${ddayInfo.text}</span>`
         : '';
       const alarmBadge = alarmText
         ? `<span class="badge-alarm">⏰ ${alarmText}</span>`
@@ -2873,7 +2971,7 @@
           </button>
 
           <div class="card-body-wrap" onclick="openEditor('${memo.id}')">
-            ${(pinBadge || scheduleBadge || alarmBadge) ? `<div class="badge-row">${pinBadge}${scheduleBadge}${alarmBadge}</div>` : ''}
+            ${(pinBadge || scheduleBadge || ddayBadge || alarmBadge) ? `<div class="badge-row">${pinBadge}${scheduleBadge}${ddayBadge}${alarmBadge}</div>` : ''}
             <div class="card-title ${memo.isCompleted ? 'done' : ''}">${escapeHTML(memo.title || '제목 없음')}</div>
             ${memo.content ? `<div class="card-text ${memo.isCompleted ? 'done' : ''}">${escapeHTML(memo.content)}</div>` : ''}
             ${photoCount > 0 ? `<div class="photo-count-label">사진 ${photoCount}장</div>` : ''}
@@ -2929,8 +3027,10 @@
             items: incomplete.slice(0, 30).map((m) => {
               const { time } = getSchedule(m);
               const sched = formatScheduleBadge(m);
+              const dday = formatDDayBadge(m);
+              const schedWithDday = sched && dday ? `${sched} · ${dday.text}` : sched;
               const alarm = formatAlarmBadge(m);
-              const combined = sched && alarm ? `${sched} · ⏰ ${alarm}` : (sched || alarm);
+              const combined = schedWithDday && alarm ? `${schedWithDday} · ⏰ ${alarm}` : (schedWithDday || alarm);
               return {
                 id: String(m.id || ''),
                 title: String(m.title || '제목 없음'),
@@ -4546,6 +4646,16 @@
       renderApp();
       startAlarmChecker();
       checkNativeApkUpdate();
+
+      const refreshIfDateChanged = () => {
+        if (appReady && getTodayStr() !== lastRenderedTodayStr) {
+          renderApp();
+        }
+      };
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') refreshIfDateChanged();
+      });
+      window.addEventListener('focus', refreshIfDateChanged);
 
       try {
         const params = new URLSearchParams(window.location.search || '');
