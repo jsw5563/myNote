@@ -151,15 +151,22 @@
       background: transparent !important;
     }
 
-    html, body {
+    html {
       background-color: var(--bg-page) !important;
       color: var(--text-main) !important;
-      min-height: 100dvh;
-      overflow-x: hidden;
+      overflow-x: clip;
       overscroll-behavior: none !important;
       overscroll-behavior-y: none !important;
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      background-color: var(--bg-page) !important;
+      color: var(--text-main) !important;
+      min-height: 100dvh;
+      overflow-x: clip;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -195,7 +202,6 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      overscroll-behavior: none;
       padding-top: var(--safe-top);
       padding-bottom: calc(110px + var(--safe-bottom));
     }
@@ -335,7 +341,6 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
-      overscroll-behavior: none;
     }
 
     .section-group {
@@ -1612,7 +1617,6 @@
 
     .dp-body {
       padding: 0 16px 12px;
-      overscroll-behavior: none;
     }
 
     .dp-weekdays {
