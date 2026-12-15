@@ -1,9 +1,12 @@
 package com.jsw5563.mynote;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -22,14 +25,24 @@ import android.webkit.WebViewClient;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
 
-    private static final String APP_HOST = "mynote.local";
-    private static final String BASE_URL = "https://" + APP_HOST + "/index.html";
+    private static final String APP_HOST = "jsw5563.github.io";
+    private static final String APP_PATH_PREFIX = "/myNote";
+    private static final String BASE_URL = "https://" + APP_HOST + APP_PATH_PREFIX + "/index.html";
     private static final int REQUEST_FILE_CHOOSER = 1001;
+    private static final int REQUEST_POST_NOTIFICATIONS = 1002;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -38,6 +51,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        AlarmScheduler.ensureNotificationChannel(this);
+        requestNotificationPermissionIfNeeded();
 
         webView = new WebView(this);
         setContentView(webView);
@@ -54,6 +70,7 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             settings.setAlgorithmicDarkeningAllowed(false);
@@ -68,35 +85,51 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                if (uri != null && APP_HOST.equalsIgnoreCase(uri.getHost())) {
-                    String path = uri.getPath();
-                    if (path == null || path.isEmpty() || "/".equals(path)) {
-                        path = "index.html";
-                    } else if (path.startsWith("/")) {
-                        path = path.substring(1);
-                    }
-                    try {
-                        InputStream stream = getAssets().open("www/" + path);
-                        return new WebResourceResponse(guessMimeType(path), "UTF-8", stream);
-                    } catch (Exception ignored) {
-                        return null;
-                    }
+                if (request == null || !"GET".equalsIgnoreCase(request.getMethod())) {
+                    return super.shouldInterceptRequest(view, request);
                 }
-                return super.shouldInterceptRequest(view, request);
+                Uri uri = request.getUrl();
+                if (uri == null || !APP_HOST.equalsIgnoreCase(uri.getHost())) {
+                    return super.shouldInterceptRequest(view, request);
+                }
+                String path = uri.getPath();
+                if (path == null || !path.startsWith(APP_PATH_PREFIX)) {
+                    return super.shouldInterceptRequest(view, request);
+                }
+
+                String rel = path.substring(APP_PATH_PREFIX.length());
+                if (rel.startsWith("/")) {
+                    rel = rel.substring(1);
+                }
+                if (rel.isEmpty() || "index.html".equals(rel)) {
+                    return loadIndexWithNetworkFirst();
+                }
+
+                if ("android-version.json".equals(rel)) {
+                    return null;
+                }
+
+                // Serve bundled static assets (icons, manifest) immediately for 0ms offline-safe loading
+                try {
+                    InputStream assetStream = getAssets().open("www/" + rel);
+                    return new WebResourceResponse(guessMimeType(rel), "UTF-8", assetStream);
+                } catch (Exception ignored) {
+                    return super.shouldInterceptRequest(view, request);
+                }
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if (uri != null && APP_HOST.equalsIgnoreCase(uri.getHost())) {
+                if (uri != null
+                        && APP_HOST.equalsIgnoreCase(uri.getHost())
+                        && uri.getPath() != null
+                        && uri.getPath().startsWith(APP_PATH_PREFIX)) {
                     return false;
                 }
                 if (uri != null) {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                        return true;
-                    } catch (Exception ignored) {}
+                    openExternal(uri.toString());
+                    return true;
                 }
                 return false;
             }
@@ -129,6 +162,126 @@ public class MainActivity extends Activity {
         });
 
         webView.loadUrl(buildLaunchUrl(getIntent()));
+    }
+
+    /**
+     * Loads the latest index.html from GitHub Pages (auto-update) and caches it locally.
+     * Falls back seamlessly to the cached copy or bundled asset under the exact same origin
+     * when offline so IndexedDB/localStorage data is never split.
+     */
+    private WebResourceResponse loadIndexWithNetworkFirst() {
+        File cacheDir = new File(getFilesDir(), "cached_www");
+        File cachedIndex = new File(cacheDir, "index.html");
+
+        byte[] remoteBytes = fetchRemoteIndexBytes();
+        if (remoteBytes != null) {
+            writeAtomically(cacheDir, cachedIndex, remoteBytes);
+            return new WebResourceResponse("text/html", "UTF-8", new ByteArrayInputStream(remoteBytes));
+        }
+
+        if (cachedIndex.isFile() && cachedIndex.length() > 0) {
+            try {
+                return new WebResourceResponse("text/html", "UTF-8", new FileInputStream(cachedIndex));
+            } catch (Exception ignored) {}
+        }
+
+        try {
+            return new WebResourceResponse("text/html", "UTF-8", getAssets().open("www/index.html"));
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private byte[] fetchRemoteIndexBytes() {
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(BASE_URL + "?t=" + System.currentTimeMillis());
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setUseCaches(false);
+            conn.setConnectTimeout(3500);
+            conn.setReadTimeout(4500);
+            conn.setRequestProperty("Cache-Control", "no-cache");
+            conn.setRequestProperty("Pragma", "no-cache");
+
+            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                return null;
+            }
+            try (InputStream in = conn.getInputStream();
+                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    out.write(buf, 0, n);
+                }
+                byte[] bytes = out.toByteArray();
+                String head = new String(bytes, 0, Math.min(bytes.length, 512), StandardCharsets.UTF_8);
+                if (head.contains("<!DOCTYPE html>") || head.contains("<html")) {
+                    return bytes;
+                }
+                return null;
+            }
+        } catch (Exception ignored) {
+            return null;
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
+    private static void writeAtomically(File dir, File target, byte[] bytes) {
+        try {
+            if (!dir.exists() && !dir.mkdirs()) return;
+            File tmp = new File(dir, target.getName() + ".tmp");
+            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                fos.write(bytes);
+                fos.flush();
+            }
+            if (!tmp.renameTo(target)) {
+                try (FileOutputStream fos = new FileOutputStream(target)) {
+                    fos.write(bytes);
+                    fos.flush();
+                }
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        REQUEST_POST_NOTIFICATIONS
+                );
+            }
+        }
+    }
+
+    private void openExternal(String url) {
+        if (url == null || url.isEmpty()) return;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception ignored) {}
+    }
+
+    private int resolveVersionCode() {
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                return (int) info.getLongVersionCode();
+            }
+            @SuppressWarnings("deprecation")
+            int code = info.versionCode;
+            return code;
+        } catch (Exception e) {
+            return 2;
+        }
     }
 
     @Override
@@ -287,6 +440,26 @@ public class MainActivity extends Activity {
                 boolean isDark = "dark".equals(new JSONObject(json).optString("theme", "light"));
                 runOnUiThread(() -> applySystemBars(isDark));
             } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void syncAlarms(String alarmsJson) {
+            AlarmScheduler.syncAlarms(getApplicationContext(), alarmsJson);
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(() -> requestNotificationPermissionIfNeeded());
+        }
+
+        @JavascriptInterface
+        public int getAppVersionCode() {
+            return resolveVersionCode();
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(String url) {
+            runOnUiThread(() -> openExternal(url));
         }
     }
 }

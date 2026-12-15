@@ -1214,6 +1214,48 @@
       padding: 12px 20px calc(20px + var(--safe-bottom));
       border-top: 1px solid var(--border-light);
     }
+
+    /* 안드로이드 앱 업데이트 안내 배너 */
+    .update-banner {
+      margin: 4px 16px 8px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background-color: var(--toss-blue-soft);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .update-banner-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .update-banner-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background-color: var(--toss-blue);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .update-banner-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
   </style>
 </head>
 <body>
@@ -1245,6 +1287,15 @@
         </button>
       </nav>
     </header>
+
+    <!-- 네이티브 앱 새 버전 안내 배너 (최신 버전일 때는 숨김) -->
+    <div class="update-banner" id="app-update-banner" style="display:none;">
+      <span id="app-update-text">새 앱 업데이트가 있어요</span>
+      <div class="update-banner-actions">
+        <button type="button" class="update-banner-btn" id="app-update-btn">업데이트</button>
+        <button type="button" class="update-banner-close" id="app-update-close" aria-label="닫기">✕</button>
+      </div>
+    </div>
 
     <!-- 메인 목록 -->
     <main class="main-content" id="main-content"></main>
@@ -2128,30 +2179,94 @@
       `;
     }
 
-    function syncNativeWidget() {
+    function syncNativeAlarms() {
       try {
-        if (!window.AndroidWidgetBridge || typeof window.AndroidWidgetBridge.syncState !== 'function') {
+        if (!window.AndroidWidgetBridge || typeof window.AndroidWidgetBridge.syncAlarms !== 'function') {
           return;
         }
-        const incomplete = getSortedIncomplete();
-        const isDark = document.documentElement.classList.contains('dark');
-        const payload = {
-          theme: isDark ? 'dark' : 'light',
-          totalCount: incomplete.length,
-          items: incomplete.slice(0, 30).map((m) => {
-            const { time } = getSchedule(m);
-            return {
-              id: String(m.id || ''),
-              title: String(m.title || '제목 없음'),
-              content: String((m.content || '').replace(/\s+/g, ' ').trim()).slice(0, 120),
-              isPinned: Boolean(m.isPinned),
-              scheduleText: formatScheduleBadge(m),
-              hasTime: Boolean(time),
-              photoCount: (m.photos && m.photos.length) || 0,
-            };
-          }),
+        const now = Date.now();
+        const alarms = [];
+        for (const m of memos) {
+          if (m.isCompleted || m.notified) continue;
+          const { date, time } = getSchedule(m);
+          if (!date || !time) continue;
+          const triggerAtMillis = new Date(`${date}T${time}:00`).getTime();
+          if (Number.isNaN(triggerAtMillis) || triggerAtMillis <= now - 5000) continue;
+          alarms.push({
+            id: String(m.id || ''),
+            title: String(m.title || '제목 없음'),
+            content: String((m.content || '').replace(/\s+/g, ' ').trim()).slice(0, 140),
+            scheduleDate: date,
+            alarmTime: time,
+            triggerAtMillis,
+          });
+        }
+        window.AndroidWidgetBridge.syncAlarms(JSON.stringify(alarms));
+      } catch {}
+    }
+
+    function syncNativeWidget() {
+      try {
+        if (!window.AndroidWidgetBridge) return;
+        if (typeof window.AndroidWidgetBridge.syncState === 'function') {
+          const incomplete = getSortedIncomplete();
+          const isDark = document.documentElement.classList.contains('dark');
+          const payload = {
+            theme: isDark ? 'dark' : 'light',
+            totalCount: incomplete.length,
+            items: incomplete.slice(0, 30).map((m) => {
+              const { time } = getSchedule(m);
+              return {
+                id: String(m.id || ''),
+                title: String(m.title || '제목 없음'),
+                content: String((m.content || '').replace(/\s+/g, ' ').trim()).slice(0, 120),
+                isPinned: Boolean(m.isPinned),
+                scheduleText: formatScheduleBadge(m),
+                hasTime: Boolean(time),
+                photoCount: (m.photos && m.photos.length) || 0,
+              };
+            }),
+          };
+          window.AndroidWidgetBridge.syncState(JSON.stringify(payload));
+        }
+        syncNativeAlarms();
+      } catch {}
+    }
+
+    async function checkNativeApkUpdate() {
+      try {
+        if (!window.AndroidWidgetBridge || typeof window.AndroidWidgetBridge.getAppVersionCode !== 'function') {
+          return;
+        }
+        const currentCode = Number(window.AndroidWidgetBridge.getAppVersionCode()) || 0;
+        if (currentCode <= 0) return;
+
+        const resp = await fetch(`android-version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) return;
+        const info = await resp.json();
+        const latestCode = Number(info && info.versionCode) || 0;
+        if (latestCode <= currentCode || !info.apkUrl) return;
+
+        const banner = document.getElementById('app-update-banner');
+        const textEl = document.getElementById('app-update-text');
+        const btnEl = document.getElementById('app-update-btn');
+        const closeEl = document.getElementById('app-update-close');
+        if (!banner || !textEl || !btnEl || !closeEl) return;
+
+        textEl.textContent = info.versionName
+          ? `새 앱 버전(v${info.versionName})이 있어요`
+          : '새 앱 업데이트가 있어요';
+        btnEl.onclick = () => {
+          if (typeof window.AndroidWidgetBridge.openExternalUrl === 'function') {
+            window.AndroidWidgetBridge.openExternalUrl(String(info.apkUrl));
+          } else {
+            window.open(String(info.apkUrl), '_blank');
+          }
         };
-        window.AndroidWidgetBridge.syncState(JSON.stringify(payload));
+        closeEl.onclick = () => {
+          banner.style.display = 'none';
+        };
+        banner.style.display = 'flex';
       } catch {}
     }
 
@@ -2220,6 +2335,13 @@
 
     function requestNotificationPermissionSafely() {
       try {
+        if (
+          window.AndroidWidgetBridge &&
+          typeof window.AndroidWidgetBridge.requestNotificationPermission === 'function'
+        ) {
+          window.AndroidWidgetBridge.requestNotificationPermission();
+          return;
+        }
         if (!('Notification' in window) || typeof Notification.requestPermission !== 'function') {
           return;
         }
@@ -2540,6 +2662,7 @@
         }
         clearTimeout(snapTimer);
         snapTimer = setTimeout(() => {
+          if (Date.now() < tpProgrammaticUntil) return;
           const settledIdx = Math.max(
             0,
             Math.min(values.length - 1, Math.round(wheelEl.scrollTop / TP_ITEM_HEIGHT))
@@ -2556,7 +2679,7 @@
         if (!itemEl) return;
         const idx = Number(itemEl.dataset.index);
         if (Number.isNaN(idx)) return;
-        tpProgrammaticUntil = Date.now() + 320;
+        tpProgrammaticUntil = Date.now() + 450;
         onIndexChange(idx);
         scrollWheelToIndex(wheelEl, idx, true);
         updateTimePickerPreview();
@@ -2631,7 +2754,7 @@
         tpState.ampm = parsed.ampm;
         tpState.hour12 = parsed.hour12;
         tpState.minute = parsed.minute;
-        syncWheelsToState(true);
+        syncWheelsToState(false);
       });
     }
 
@@ -2680,7 +2803,10 @@
             await putMemo(memo);
 
             showToast(`⏰ 알림: ${memo.title}`);
-            if ('Notification' in window && Notification.permission === 'granted') {
+            const hasNativePush = Boolean(
+              window.AndroidWidgetBridge && typeof window.AndroidWidgetBridge.syncAlarms === 'function'
+            );
+            if (!hasNativePush && 'Notification' in window && Notification.permission === 'granted') {
               try {
                 new Notification('마이노트 알림', {
                   body: memo.content ? `${memo.title} - ${memo.content}` : memo.title,
@@ -2900,6 +3026,7 @@
       appReady = true;
       renderApp();
       startAlarmChecker();
+      checkNativeApkUpdate();
 
       try {
         const params = new URLSearchParams(window.location.search || '');
