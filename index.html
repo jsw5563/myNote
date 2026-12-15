@@ -53,6 +53,12 @@
       --toss-blue: #3182F6;
       --toss-blue-dark: #1B64DA;
       --toss-blue-soft: #E8F3FF;
+      --accent-border: rgba(49, 130, 246, 0.35);
+      --accent-highlight: rgba(49, 130, 246, 0.2);
+      --accent-btn-bg: #3182F6;
+      --accent-btn-active: #1B64DA;
+      --accent-btn-text: #FFFFFF;
+      --accent-btn-shadow: 0 4px 14px rgba(49, 130, 246, 0.3);
       --danger: #F04452;
       --danger-soft: #FFEBEE;
       --border-light: rgba(0, 27, 55, 0.06);
@@ -73,15 +79,21 @@
         --bg-tab-active: #2C2E36;
         --text-main: #F9FAFB;
         --text-sub: #B0B8C1;
-        --text-muted: #6B7684;
-        --toss-blue: #3182F6;
-        --toss-blue-dark: #4593FC;
-        --toss-blue-soft: rgba(49, 130, 246, 0.2);
-        --danger: #F04452;
-        --danger-soft: rgba(240, 68, 82, 0.18);
+        --text-muted: #8B95A1;
+        --toss-blue: #FBBF24;
+        --toss-blue-dark: #F59E0B;
+        --toss-blue-soft: rgba(251, 191, 36, 0.17);
+        --accent-border: rgba(251, 191, 36, 0.42);
+        --accent-highlight: rgba(251, 191, 36, 0.28);
+        --accent-btn-bg: #F59E0B;
+        --accent-btn-active: #D97706;
+        --accent-btn-text: #111827;
+        --accent-btn-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+        --danger: #FF6B78;
+        --danger-soft: rgba(255, 107, 120, 0.2);
         --border-light: rgba(255, 255, 255, 0.07);
         --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.3);
-        --shadow-fab: 0 8px 24px rgba(49, 130, 246, 0.42);
+        --shadow-fab: 0 8px 24px rgba(245, 158, 11, 0.32);
         color-scheme: dark;
         forced-color-adjust: none;
       }
@@ -96,15 +108,21 @@
       --bg-tab-active: #2C2E36;
       --text-main: #F9FAFB;
       --text-sub: #B0B8C1;
-      --text-muted: #6B7684;
-      --toss-blue: #3182F6;
-      --toss-blue-dark: #4593FC;
-      --toss-blue-soft: rgba(49, 130, 246, 0.2);
-      --danger: #F04452;
-      --danger-soft: rgba(240, 68, 82, 0.18);
+      --text-muted: #8B95A1;
+      --toss-blue: #FBBF24;
+      --toss-blue-dark: #F59E0B;
+      --toss-blue-soft: rgba(251, 191, 36, 0.17);
+      --accent-border: rgba(251, 191, 36, 0.42);
+      --accent-highlight: rgba(251, 191, 36, 0.28);
+      --accent-btn-bg: #F59E0B;
+      --accent-btn-active: #D97706;
+      --accent-btn-text: #111827;
+      --accent-btn-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+      --danger: #FF6B78;
+      --danger-soft: rgba(255, 107, 120, 0.2);
       --border-light: rgba(255, 255, 255, 0.07);
       --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.3);
-      --shadow-fab: 0 8px 24px rgba(49, 130, 246, 0.42);
+      --shadow-fab: 0 8px 24px rgba(245, 158, 11, 0.32);
       color-scheme: dark;
       forced-color-adjust: none;
     }
@@ -432,7 +450,7 @@
     }
 
     mark.search-hl {
-      background-color: rgba(49, 130, 246, 0.2);
+      background-color: var(--accent-highlight);
       color: inherit;
       border-radius: 4px;
       padding: 0 2px;
@@ -557,7 +575,7 @@
     }
 
     .memo-card.pinned {
-      border: 1.5px solid rgba(49, 130, 246, 0.35);
+      border: 1.5px solid var(--accent-border);
     }
 
     /* 완료 체크 원형 버튼 */
@@ -575,9 +593,9 @@
     }
 
     .check-circle.checked {
-      background-color: var(--toss-blue);
-      border-color: var(--toss-blue);
-      color: #FFFFFF;
+      background-color: var(--accent-btn-bg);
+      border-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
     }
 
     .card-body-wrap {
@@ -797,8 +815,8 @@
       height: 56px;
       padding: 0 22px;
       border-radius: 999px;
-      background-color: var(--toss-blue);
-      color: #FFFFFF;
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
       font-size: 15px;
       font-weight: 700;
       display: inline-flex;
@@ -816,7 +834,7 @@
 
     .fab-btn:active {
       transform: scale(0.95);
-      background-color: var(--toss-blue-dark);
+      background-color: var(--accent-btn-active);
     }
 
     /* 모달 & 바텀시트 */
@@ -1155,15 +1173,15 @@
       width: 100%;
       padding: 16px;
       border-radius: 18px;
-      background-color: var(--toss-blue);
-      color: #FFFFFF;
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
       font-size: 16px;
       font-weight: 800;
-      box-shadow: 0 4px 14px rgba(49, 130, 246, 0.3);
+      box-shadow: var(--accent-btn-shadow);
     }
 
     .btn-save-cta:active {
-      background-color: var(--toss-blue-dark);
+      background-color: var(--accent-btn-active);
       transform: scale(0.985);
     }
 
@@ -1323,7 +1341,8 @@
     }
 
     .lb-tool-btn.primary {
-      background-color: var(--toss-blue);
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
       padding: 0 14px;
     }
 
@@ -1654,8 +1673,8 @@
     .update-banner-btn {
       padding: 6px 12px;
       border-radius: 10px;
-      background-color: var(--toss-blue);
-      color: #FFFFFF;
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
       font-size: 12px;
       font-weight: 800;
     }
@@ -1894,8 +1913,8 @@
     }
 
     .dp-day-btn.selected {
-      background-color: var(--toss-blue);
-      color: #FFFFFF !important;
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text) !important;
       box-shadow: none;
     }
 
@@ -1939,8 +1958,8 @@
     }
 
     .dp-year-chip.active {
-      background-color: var(--toss-blue);
-      color: #FFFFFF;
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
     }
 
     .dp-month-grid {
@@ -2024,8 +2043,8 @@
     }
 
     .backup-action-btn.primary {
-      background-color: var(--toss-blue);
-      color: #FFFFFF;
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
     }
 
     .backup-action-btn.secondary {
@@ -2050,7 +2069,7 @@
       flex-direction: column;
       gap: 10px;
       background-color: var(--bg-field);
-      border: 1.5px solid rgba(49, 130, 246, 0.35);
+      border: 1.5px solid var(--accent-border);
       border-radius: 18px;
       padding: 14px 16px;
     }
@@ -2081,8 +2100,8 @@
     }
 
     .backup-import-btn.merge {
-      background-color: var(--toss-blue);
-      color: #FFFFFF;
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
     }
 
     .backup-import-btn.replace {
