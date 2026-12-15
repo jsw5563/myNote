@@ -142,10 +142,13 @@
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Roboto", sans-serif;
     }
 
-    *::-webkit-scrollbar {
-      display: none;
-      width: 0;
-      height: 0;
+    *::-webkit-scrollbar,
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
     }
 
     html, body {
@@ -153,6 +156,10 @@
       color: var(--text-main) !important;
       min-height: 100dvh;
       overflow-x: hidden;
+      overscroll-behavior: none !important;
+      overscroll-behavior-y: none !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -188,6 +195,7 @@
       display: flex;
       flex-direction: column;
       position: relative;
+      overscroll-behavior: none;
       padding-top: var(--safe-top);
       padding-bottom: calc(110px + var(--safe-bottom));
     }
@@ -206,6 +214,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
+      gap: 10px;
       margin-bottom: 16px;
     }
 
@@ -238,24 +247,42 @@
       margin-top: 4px;
     }
 
-    /* 테마 전환 버튼 */
+    /* 테마 전환 2단 세그먼트 스위치 (현재 활성 모드 표시) */
     .theme-btn {
-      background-color: var(--bg-surface);
-      color: var(--text-main);
-      height: 38px;
-      padding: 0 14px;
+      background-color: var(--bg-tab-bar);
+      color: var(--text-muted);
+      height: 36px;
+      padding: 3px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+      gap: 2px;
+      flex-shrink: 0;
       transition: transform 0.12s ease;
     }
 
     .theme-btn:active {
-      transform: scale(0.94);
+      transform: scale(0.96);
+    }
+
+    .theme-opt {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .theme-opt.active {
+      background-color: var(--bg-tab-active);
+      color: var(--text-main);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     }
 
     /* 2단 세그먼트 탭 */
@@ -308,6 +335,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+      overscroll-behavior: none;
     }
 
     .section-group {
@@ -682,7 +710,7 @@
     .sheet-scroll {
       flex: 1;
       overflow-y: auto;
-      overscroll-behavior: contain;
+      overscroll-behavior: none;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
       padding: 8px 20px 20px;
@@ -751,6 +779,23 @@
       font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
+    }
+
+    .btn-reset-mini {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background-color: var(--bg-surface);
+      padding: 5px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-reset-mini:active {
+      transform: scale(0.95);
+      opacity: 0.8;
     }
 
     .date-time-grid {
@@ -1509,7 +1554,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 195px;
+      max-width: 225px;
     }
 
     .dp-header-actions {
@@ -1567,6 +1612,7 @@
 
     .dp-body {
       padding: 0 16px 12px;
+      overscroll-behavior: none;
     }
 
     .dp-weekdays {
@@ -1722,9 +1768,9 @@
           </div>
           <p class="app-subtitle" id="header-subtitle">할 일을 불러오고 있어요</p>
         </div>
-        <button type="button" class="theme-btn" id="theme-toggle-btn" aria-label="테마 전환">
-          <span id="theme-icon">🌙</span>
-          <span id="theme-label">다크</span>
+        <button type="button" class="theme-btn" id="theme-toggle-btn" role="group" aria-label="테마 전환">
+          <span class="theme-opt active" id="theme-opt-light" data-theme-opt="light" aria-pressed="true">☀️ 라이트</span>
+          <span class="theme-opt" id="theme-opt-dark" data-theme-opt="dark" aria-pressed="false">🌙 다크</span>
         </button>
       </div>
 
@@ -1792,7 +1838,7 @@
               <div class="option-title">일정 및 알림</div>
               <div class="option-desc">선택한 년도·월별로 자동 분류돼요</div>
             </div>
-            <button type="button" id="clear-schedule-btn" style="font-size:12px; font-weight:700; color:var(--text-muted);">초기화</button>
+            <button type="button" class="btn-reset-mini" id="clear-schedule-btn">일정 초기화</button>
           </div>
 
           <div class="mode-switch" id="schedule-mode-switch">
@@ -1820,8 +1866,9 @@
           </div>
 
           <div class="alarm-sub-section" id="alarm-sub-section">
-            <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
               <span class="mini-label" style="margin-bottom:0;">알림 설정 (일정과 다른 날 미리 알림 가능)</span>
+              <button type="button" class="btn-reset-mini" id="clear-alarm-btn">알림 초기화</button>
             </div>
             <div class="alarm-quick-row" id="alarm-quick-row">
               <button type="button" class="alarm-quick-chip" data-offset="0">일정 당일</button>
@@ -2590,9 +2637,9 @@
       const sDay = KOREAN_DAYS[s.getDay()];
       const eDay = KOREAN_DAYS[e.getDay()];
       if (s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth()) {
-        return `${s.getMonth() + 1}월 ${s.getDate()}일~${e.getDate()}일 ${sDay}~${eDay}요일`;
+        return `${s.getMonth() + 1}월 ${s.getDate()}일 ${sDay}요일~${e.getDate()}일 ${eDay}요일`;
       }
-      return `${s.getMonth() + 1}월 ${s.getDate()}일~${e.getMonth() + 1}월 ${e.getDate()}일 ${sDay}~${eDay}요일`;
+      return `${s.getMonth() + 1}월 ${s.getDate()}일 ${sDay}요일~${e.getMonth() + 1}월 ${e.getDate()}일 ${eDay}요일`;
     }
 
     function formatTriggerDate(dateStr) {
@@ -2610,7 +2657,7 @@
       }
       const sDay = KOREAN_DAYS[s.getDay()];
       const eDay = KOREAN_DAYS[e.getDay()];
-      return `${s.getFullYear()}.${String(s.getMonth() + 1).padStart(2, '0')}.${String(s.getDate()).padStart(2, '0')}~${String(e.getDate()).padStart(2, '0')} (${sDay}~${eDay}요일)`;
+      return `${s.getFullYear()}.${String(s.getMonth() + 1).padStart(2, '0')}.${String(s.getDate()).padStart(2, '0')} (${sDay})~${String(e.getDate()).padStart(2, '0')} (${eDay})`;
     }
 
     function getSchedule(memo) {
@@ -4259,8 +4306,8 @@
       const schemeMeta = document.getElementById('color-scheme-meta');
       const themeMeta = document.getElementById('theme-color-meta');
       const statusMeta = document.getElementById('status-bar-meta');
-      const iconEl = document.getElementById('theme-icon');
-      const labelEl = document.getElementById('theme-label');
+      const lightOptEl = document.getElementById('theme-opt-light');
+      const darkOptEl = document.getElementById('theme-opt-dark');
       const schemeValue = isDark ? 'dark' : 'only light';
 
       htmlEl.setAttribute('data-theme', isDark ? 'dark' : 'light');
@@ -4272,6 +4319,15 @@
       });
       if (schemeMeta) schemeMeta.setAttribute('content', schemeValue);
 
+      if (lightOptEl) {
+        lightOptEl.classList.toggle('active', !isDark);
+        lightOptEl.setAttribute('aria-pressed', String(!isDark));
+      }
+      if (darkOptEl) {
+        darkOptEl.classList.toggle('active', isDark);
+        darkOptEl.setAttribute('aria-pressed', String(isDark));
+      }
+
       if (isDark) {
         htmlEl.style.setProperty('background-color', '#101012', 'important');
         htmlEl.style.setProperty('color', '#F9FAFB', 'important');
@@ -4282,8 +4338,6 @@
         if (headerEl) headerEl.style.backgroundColor = '#101012';
         if (themeMeta) themeMeta.setAttribute('content', '#101012');
         if (statusMeta) statusMeta.setAttribute('content', 'black');
-        if (iconEl) iconEl.textContent = '☀️';
-        if (labelEl) labelEl.textContent = '라이트';
       } else {
         htmlEl.style.setProperty('background-color', '#F2F4F6', 'important');
         htmlEl.style.setProperty('color', '#191F28', 'important');
@@ -4294,8 +4348,6 @@
         if (headerEl) headerEl.style.backgroundColor = '#F2F4F6';
         if (themeMeta) themeMeta.setAttribute('content', '#F2F4F6');
         if (statusMeta) statusMeta.setAttribute('content', 'default');
-        if (iconEl) iconEl.textContent = '🌙';
-        if (labelEl) labelEl.textContent = '다크';
       }
 
       try {
@@ -4319,8 +4371,16 @@
       } catch (e) {}
       applyTheme(savedTheme === 'dark');
 
-      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-        const nextIsDark = !document.documentElement.classList.contains('dark');
+      document.getElementById('theme-toggle-btn').addEventListener('click', (e) => {
+        const currentIsDark = document.documentElement.classList.contains('dark');
+        const optEl = e.target.closest('.theme-opt');
+        let nextIsDark;
+        if (optEl && optEl.dataset.themeOpt) {
+          nextIsDark = optEl.dataset.themeOpt === 'dark';
+          if (nextIsDark === currentIsDark) return;
+        } else {
+          nextIsDark = !currentIsDark;
+        }
         applyTheme(nextIsDark);
         if (!nextIsDark && isSamsungDarkForcedEnv()) {
           showToast(
@@ -4385,11 +4445,14 @@
       });
 
       document.getElementById('clear-schedule-btn').addEventListener('click', () => {
-        setScheduleMode('single');
         setScheduleDateValues('', '');
+        showToast('일정을 비웠어요');
+      });
+
+      document.getElementById('clear-alarm-btn').addEventListener('click', () => {
         setAlarmDateValue('');
         setAlarmTimeValue('');
-        showToast('일정과 알림을 비웠어요');
+        showToast('알림을 비웠어요');
       });
 
       document.getElementById('input-photos').addEventListener('change', (e) => {
