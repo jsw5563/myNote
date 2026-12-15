@@ -3583,14 +3583,11 @@
         return { title: '', text: '' };
       }
 
-      const lines = [];
-      if (title) lines.push(`[${title}]`);
-      if (scheduleLine) lines.push(scheduleLine);
-      if (content) {
-        if (lines.length > 0) lines.push('');
-        lines.push(content);
-      }
-      return { title: title || '마이노트 메모', text: lines.join('\n') };
+      const blocks = [];
+      if (title) blocks.push(`[${title}]`);
+      if (content) blocks.push(content);
+      if (scheduleLine) blocks.push(scheduleLine);
+      return { title: '', text: blocks.join('\n\n') };
     }
 
     async function copyTextToClipboard(text) {
@@ -3617,7 +3614,7 @@
     }
 
     async function shareCurrentEditorMemo() {
-      const { title, text } = buildShareTextFromEditor();
+      const { text } = buildShareTextFromEditor();
       if (!text) {
         showToast('공유할 제목이나 내용을 입력해 주세요');
         return;
@@ -3628,14 +3625,14 @@
           window.AndroidWidgetBridge &&
           typeof window.AndroidWidgetBridge.shareText === 'function'
         ) {
-          const ok = window.AndroidWidgetBridge.shareText(title, text);
+          const ok = window.AndroidWidgetBridge.shareText('', text);
           if (ok) return;
         }
       } catch {}
 
       if (navigator.share && typeof navigator.share === 'function') {
         try {
-          await navigator.share({ title, text });
+          await navigator.share({ text });
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;

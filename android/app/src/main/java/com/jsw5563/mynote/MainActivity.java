@@ -564,9 +564,6 @@ public class MainActivity extends Activity {
         try {
             Intent shareIntent = new Intent(Intent.ACTION_SEND);
             shareIntent.setType("text/plain");
-            if (title != null && !title.trim().isEmpty()) {
-                shareIntent.putExtra(Intent.EXTRA_SUBJECT, title.trim());
-            }
             shareIntent.putExtra(Intent.EXTRA_TEXT, text);
             Intent chooser = Intent.createChooser(shareIntent, "메모 공유");
             startActivity(chooser);
