@@ -492,6 +492,17 @@
       color: var(--danger);
     }
 
+    .badge-dday.is-past {
+      background-color: rgba(139, 149, 161, 0.16);
+      color: #6B7684;
+    }
+
+    html.dark .badge-dday.is-past,
+    html[data-theme="dark"] .badge-dday.is-past {
+      background-color: rgba(176, 184, 193, 0.15);
+      color: #9AA4B2;
+    }
+
     .badge-alarm {
       display: inline-flex;
       align-items: center;
@@ -2754,16 +2765,20 @@
 
       if (isRange && endDate) {
         const endDiff = diffDaysFromToday(endDate);
-        if (endDiff !== null && endDiff < 0) return null;
-        if (startDiff <= 0 && (endDiff === null || endDiff >= 0)) {
-          return { text: 'D-DAY', isToday: true };
+        if (endDiff !== null && endDiff < 0) {
+          return { text: `D+${Math.abs(endDiff)}`, isToday: false, isPast: true };
         }
-        return { text: `D-${startDiff}`, isToday: false };
+        if (startDiff <= 0 && (endDiff === null || endDiff >= 0)) {
+          return { text: 'D-DAY', isToday: true, isPast: false };
+        }
+        return { text: `D-${startDiff}`, isToday: false, isPast: false };
       }
 
-      if (startDiff < 0) return null;
-      if (startDiff === 0) return { text: 'D-DAY', isToday: true };
-      return { text: `D-${startDiff}`, isToday: false };
+      if (startDiff < 0) {
+        return { text: `D+${Math.abs(startDiff)}`, isToday: false, isPast: true };
+      }
+      if (startDiff === 0) return { text: 'D-DAY', isToday: true, isPast: false };
+      return { text: `D-${startDiff}`, isToday: false, isPast: false };
     }
 
     function formatAlarmBadge(memo) {
@@ -2936,7 +2951,7 @@
         ? `<span class="badge-schedule">📅 ${scheduleText}</span>`
         : '';
       const ddayBadge = ddayInfo
-        ? `<span class="badge-dday ${ddayInfo.isToday ? 'is-today' : ''}">${ddayInfo.text}</span>`
+        ? `<span class="badge-dday ${ddayInfo.isToday ? 'is-today' : ddayInfo.isPast ? 'is-past' : ''}">${ddayInfo.text}</span>`
         : '';
       const alarmBadge = alarmText
         ? `<span class="badge-alarm">⏰ ${alarmText}</span>`
