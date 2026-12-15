@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
+  "versionCode": 3,
+  "versionName": "1.2.0",
   "apkUrl": "https://github.com/jsw5563/myNote/releases/download/latest-apk/MyNote.apk",
-  "notes": "GitHub Pages 자동 업데이트 + 무료 백그라운드 푸시 알림 지원"
+  "notes": "요일/기간 선택, 일정·알림 날짜 분리, 년도·월 달력 선택기, 사진 확대·갤러리 저장 지원"
 }

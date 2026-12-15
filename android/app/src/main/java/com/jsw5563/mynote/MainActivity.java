@@ -4,6 +4,8 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -11,6 +13,9 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsetsController;
@@ -31,6 +36,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -359,12 +365,14 @@ public class MainActivity extends Activity {
         }
         String checkJs =
                 "(function(){"
+                        + "var dp=document.getElementById('date-picker-modal');"
+                        + "if(dp&&dp.classList.contains('open')){closeDatePicker();return 'handled';}"
                         + "var tp=document.getElementById('time-picker-modal');"
                         + "if(tp&&tp.classList.contains('open')){closeTimePicker();return 'handled';}"
                         + "var lb=document.getElementById('lightbox-modal');"
-                        + "if(lb&&lb.classList.contains('open')){lb.classList.remove('open');return 'handled';}"
+                        + "if(lb&&lb.classList.contains('open')){closeLightbox();return 'handled';}"
                         + "var cf=document.getElementById('confirm-modal');"
-                        + "if(cf&&cf.classList.contains('open')){cf.classList.remove('open');return 'handled';}"
+                        + "if(cf&&cf.classList.contains('open')){cf.classList.remove('open');updateBodyScrollLock();return 'handled';}"
                         + "var ed=document.getElementById('editor-modal');"
                         + "if(ed&&ed.classList.contains('open')){closeEditor();return 'handled';}"
                         + "return 'exit';"
@@ -419,6 +427,58 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean saveImageToGalleryInternal(String dataUrl, String fileName) {
+        if (dataUrl == null || dataUrl.isEmpty()) return false;
+        try {
+            String mimeType = "image/jpeg";
+            String base64Part = dataUrl;
+            if (dataUrl.startsWith("data:")) {
+                int commaIdx = dataUrl.indexOf(',');
+                if (commaIdx < 0) return false;
+                String header = dataUrl.substring(5, commaIdx);
+                int semiIdx = header.indexOf(';');
+                if (semiIdx > 0) {
+                    mimeType = header.substring(0, semiIdx);
+                }
+                base64Part = dataUrl.substring(commaIdx + 1);
+            }
+
+            byte[] imageBytes = Base64.decode(base64Part, Base64.DEFAULT);
+            if (imageBytes == null || imageBytes.length == 0) return false;
+
+            String safeName = (fileName != null && !fileName.trim().isEmpty())
+                    ? fileName.trim()
+                    : ("mynote_" + System.currentTimeMillis() + ".jpg");
+
+            ContentResolver resolver = getContentResolver();
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Images.Media.DISPLAY_NAME, safeName);
+            values.put(MediaStore.Images.Media.MIME_TYPE, mimeType);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/MyNote");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+            }
+
+            Uri uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) return false;
+
+            try (OutputStream out = resolver.openOutputStream(uri)) {
+                if (out == null) return false;
+                out.write(imageBytes);
+                out.flush();
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues done = new ContentValues();
+                done.put(MediaStore.Images.Media.IS_PENDING, 0);
+                resolver.update(uri, done, null, null);
+            }
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private static String guessMimeType(String path) {
         String lower = path.toLowerCase();
         if (lower.endsWith(".html")) return "text/html";
@@ -460,6 +520,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openExternalUrl(String url) {
             runOnUiThread(() -> openExternal(url));
+        }
+
+        @JavascriptInterface
+        public boolean saveImageToGallery(String dataUrl, String fileName) {
+            return saveImageToGalleryInternal(dataUrl, fileName);
         }
     }
 }
