@@ -158,11 +158,38 @@ public class MainActivity extends Activity {
 
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("image/*");
-                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+
+                boolean isJsonRequest = false;
+                if (fileChooserParams != null) {
+                    String[] acceptTypes = fileChooserParams.getAcceptTypes();
+                    if (acceptTypes != null) {
+                        for (String t : acceptTypes) {
+                            if (t != null && (t.toLowerCase().contains("json") || t.toLowerCase().contains("text"))) {
+                                isJsonRequest = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                String chooserTitle;
+                if (isJsonRequest) {
+                    intent.setType("*/*");
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                            "application/json",
+                            "text/plain",
+                            "application/octet-stream"
+                    });
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false);
+                    chooserTitle = "백업 파일 선택";
+                } else {
+                    intent.setType("image/*");
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    chooserTitle = "사진 선택";
+                }
 
                 try {
-                    startActivityForResult(Intent.createChooser(intent, "사진 선택"), REQUEST_FILE_CHOOSER);
+                    startActivityForResult(Intent.createChooser(intent, chooserTitle), REQUEST_FILE_CHOOSER);
                     return true;
                 } catch (Exception e) {
                     filePathCallback = null;
@@ -483,6 +510,69 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean saveBackupFileInternal(String jsonContent, String fileName) {
+        if (jsonContent == null || jsonContent.isEmpty()) return false;
+        try {
+            byte[] bytes = jsonContent.getBytes(StandardCharsets.UTF_8);
+            String safeName = (fileName != null && !fileName.trim().isEmpty())
+                    ? fileName.trim()
+                    : ("mynote_backup_" + System.currentTimeMillis() + ".json");
+            if (!safeName.toLowerCase().endsWith(".json")) {
+                safeName = safeName + ".json";
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentResolver resolver = getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/MyNote");
+                values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+                Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return false;
+
+                try (OutputStream out = resolver.openOutputStream(uri)) {
+                    if (out == null) return false;
+                    out.write(bytes);
+                    out.flush();
+                }
+
+                ContentValues done = new ContentValues();
+                done.put(MediaStore.Downloads.IS_PENDING, 0);
+                resolver.update(uri, done, null, null);
+                return true;
+            } else {
+                File baseDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                if (baseDir == null) baseDir = getFilesDir();
+                File dir = new File(baseDir, "MyNote");
+                if (!dir.exists() && !dir.mkdirs()) return false;
+                File outFile = new File(dir, safeName);
+                try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                    fos.write(bytes);
+                    fos.flush();
+                }
+                return true;
+            }
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private void shareTextInternal(String title, String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        try {
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("text/plain");
+            if (title != null && !title.trim().isEmpty()) {
+                shareIntent.putExtra(Intent.EXTRA_SUBJECT, title.trim());
+            }
+            shareIntent.putExtra(Intent.EXTRA_TEXT, text);
+            Intent chooser = Intent.createChooser(shareIntent, "메모 공유");
+            startActivity(chooser);
+        } catch (Exception ignored) {}
+    }
+
     private static String guessMimeType(String path) {
         String lower = path.toLowerCase();
         if (lower.endsWith(".html")) return "text/html";
@@ -529,6 +619,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean saveImageToGallery(String dataUrl, String fileName) {
             return saveImageToGalleryInternal(dataUrl, fileName);
+        }
+
+        @JavascriptInterface
+        public boolean saveBackupFile(String jsonContent, String fileName) {
+            return saveBackupFileInternal(jsonContent, fileName);
+        }
+
+        @JavascriptInterface
+        public boolean shareText(String title, String text) {
+            if (text == null || text.trim().isEmpty()) return false;
+            runOnUiThread(() -> shareTextInternal(title, text));
+            return true;
         }
     }
 }

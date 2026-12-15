@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "1.2.1",
+  "versionCode": 5,
+  "versionName": "1.3.0",
   "apkUrl": "https://github.com/jsw5563/myNote/releases/download/latest-apk/MyNote.apk",
-  "notes": "일정·알림 초기화 분리, 기간 요일 표기 개선, 목록 스크롤바·화면 늘어남 방지, 라이트/다크 전환 버튼 개선"
+  "notes": "메모 검색(제목·본문·날짜), 텍스트 공유, JSON 백업/복원(Download/MyNote) 및 저장소 자동 복구 지원"
 }

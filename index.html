@@ -300,6 +300,144 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     }
 
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .header-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-tool-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background-color: var(--bg-tab-bar);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .header-tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    .header-tool-btn.active {
+      background-color: var(--toss-blue-soft);
+      color: var(--toss-blue);
+    }
+
+    /* 검색 입력 영역 */
+    .search-bar-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .search-bar-wrap.open {
+      display: flex;
+    }
+
+    .search-input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      color: var(--text-muted);
+    }
+
+    .search-input-box:focus-within {
+      border-color: var(--toss-blue);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .search-input::-webkit-search-cancel-button,
+    .search-input::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-clear-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: var(--bg-tab-bar);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .search-clear-btn.show {
+      display: inline-flex;
+    }
+
+    .search-status-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .search-status-row.show {
+      display: flex;
+    }
+
+    .search-other-btn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--toss-blue);
+      padding: 2px 6px;
+      border-radius: 8px;
+      background-color: var(--toss-blue-soft);
+    }
+
+    mark.search-hl {
+      background-color: rgba(49, 130, 246, 0.2);
+      color: inherit;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+
     /* 2단 세그먼트 탭 */
     .tab-bar {
       display: grid;
@@ -740,6 +878,15 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .btn-share-small {
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background-color: var(--toss-blue-soft);
+      color: var(--toss-blue);
     }
 
     .btn-delete-small {
@@ -1807,6 +1954,140 @@
       color: var(--toss-blue);
       box-shadow: inset 0 0 0 1.5px var(--toss-blue);
     }
+
+    /* 백업 및 복원 모달 */
+    .backup-stats-card {
+      background-color: var(--bg-field);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .backup-stats-main {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .backup-stats-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .backup-persist-pill {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 5px;
+      margin-top: 2px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background-color: var(--toss-blue-soft);
+      color: var(--toss-blue);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .backup-actions-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .backup-action-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .backup-action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .backup-action-btn.primary {
+      background-color: var(--toss-blue);
+      color: #FFFFFF;
+    }
+
+    .backup-action-btn.secondary {
+      background-color: var(--bg-field);
+      color: var(--text-main);
+    }
+
+    .backup-action-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .backup-action-desc {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+
+    .backup-import-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background-color: var(--bg-field);
+      border: 1.5px solid rgba(49, 130, 246, 0.35);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .backup-import-box.show {
+      display: flex;
+    }
+
+    .backup-import-summary {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .backup-import-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .backup-import-btn {
+      padding: 11px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .backup-import-btn.merge {
+      background-color: var(--toss-blue);
+      color: #FFFFFF;
+    }
+
+    .backup-import-btn.replace {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .backup-import-cancel {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -1822,10 +2103,27 @@
           <p class="app-today" id="header-today"></p>
           <p class="app-subtitle" id="header-subtitle">할 일을 불러오고 있어요</p>
         </div>
-        <button type="button" class="theme-btn" id="theme-toggle-btn" role="group" aria-label="테마 전환">
-          <span class="theme-opt active" id="theme-opt-light" data-theme-opt="light" aria-pressed="true">☀️ 라이트</span>
-          <span class="theme-opt" id="theme-opt-dark" data-theme-opt="dark" aria-pressed="false">🌙 다크</span>
-        </button>
+        <div class="header-right">
+          <button type="button" class="theme-btn" id="theme-toggle-btn" role="group" aria-label="테마 전환">
+            <span class="theme-opt active" id="theme-opt-light" data-theme-opt="light" aria-pressed="true">☀️ 라이트</span>
+            <span class="theme-opt" id="theme-opt-dark" data-theme-opt="dark" aria-pressed="false">🌙 다크</span>
+          </button>
+          <div class="header-tools">
+            <button type="button" class="header-tool-btn" id="search-toggle-btn" aria-label="메모 검색" aria-expanded="false">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+              </svg>
+              <span>검색</span>
+            </button>
+            <button type="button" class="header-tool-btn" id="backup-open-btn" aria-label="백업 및 복원">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 11l-4-4m4 4l4-4M4 19h16" />
+              </svg>
+              <span>백업</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <nav class="tab-bar" id="tab-bar">
@@ -1838,6 +2136,21 @@
           <span class="tab-badge" id="badge-done">0</span>
         </button>
       </nav>
+
+      <div class="search-bar-wrap" id="search-bar-wrap">
+        <div class="search-input-box">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" style="flex-shrink:0;">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+          </svg>
+          <input type="search" class="search-input" id="search-input" placeholder="제목, 본문, 날짜로 검색" autocomplete="off" />
+          <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="검색어 지우기">✕</button>
+        </div>
+        <div class="search-status-row" id="search-status-row">
+          <span id="search-status-text"></span>
+          <button type="button" class="search-other-btn" id="search-other-tab-btn" style="display:none;"></button>
+        </div>
+      </div>
     </header>
 
     <!-- 네이티브 앱 새 버전 안내 배너 (최신 버전일 때는 숨김) -->
@@ -1869,6 +2182,7 @@
       <div class="sheet-header">
         <h2 class="sheet-title" id="editor-title-label">새 메모</h2>
         <div class="sheet-header-actions">
+          <button type="button" class="btn-share-small" id="editor-share-btn">공유</button>
           <button type="button" class="btn-delete-small" id="editor-delete-btn" style="display:none;">삭제</button>
           <button type="button" class="btn-close-circle" id="editor-close-btn" aria-label="닫기">✕</button>
         </div>
@@ -2127,6 +2441,56 @@
     </div>
   </div>
 
+  <!-- 데이터 백업 및 복원 바텀시트 -->
+  <div class="modal-backdrop" id="backup-modal">
+    <div class="bottom-sheet" style="max-height:85dvh;">
+      <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+
+      <div class="sheet-header">
+        <h2 class="sheet-title">데이터 백업 · 복원</h2>
+        <div class="sheet-header-actions">
+          <button type="button" class="btn-close-circle" id="backup-close-btn" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <div class="sheet-scroll">
+        <div class="backup-stats-card">
+          <div class="backup-stats-main" id="backup-stats-main">저장된 메모 0개</div>
+          <div class="backup-stats-sub" id="backup-stats-sub">메모와 사진은 휴대폰 내부(IndexedDB + 로컬 이중 저장)에만 안전하게 보관돼요.</div>
+          <span class="backup-persist-pill" id="backup-persist-pill">🛡️ 이중 저장 · 자동 복구 보호 중</span>
+        </div>
+
+        <div class="backup-actions-col">
+          <button type="button" class="backup-action-btn primary" id="backup-export-btn">
+            <div>
+              <div class="backup-action-title">백업 파일 저장 (내보내기)</div>
+              <div class="backup-action-desc">메모·일정·사진 전체를 JSON 파일 1개로 저장해요</div>
+            </div>
+            <span style="font-size:18px; flex-shrink:0;">⬇</span>
+          </button>
+
+          <button type="button" class="backup-action-btn secondary" id="backup-import-btn">
+            <div>
+              <div class="backup-action-title">백업 파일 불러오기 (복원)</div>
+              <div class="backup-action-desc">저장해 둔 mynote_backup_*.json 파일을 선택해 복원해요</div>
+            </div>
+            <span style="font-size:18px; flex-shrink:0;">⬆</span>
+          </button>
+          <input type="file" id="backup-file-input" accept=".json,application/json" style="display:none;" />
+        </div>
+
+        <div class="backup-import-box" id="backup-import-box">
+          <div class="backup-import-summary" id="backup-import-summary"></div>
+          <div class="backup-import-btns">
+            <button type="button" class="backup-import-btn merge" id="backup-merge-btn">기존과 합치기 (권장)</button>
+            <button type="button" class="backup-import-btn replace" id="backup-replace-btn">전체 덮어쓰기</button>
+          </div>
+          <button type="button" class="backup-import-cancel" id="backup-import-cancel-btn">취소</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 토스트 -->
   <div class="toast" id="toast">
     <span id="toast-message"></span>
@@ -2199,11 +2563,17 @@
     const DB_NAME = 'MyNoteStandaloneDB';
     const STORE_NAME = 'memos';
     const FALLBACK_KEY = 'mynote_standalone_v1';
+    const SEEDED_FLAG_KEY = 'mynote-standalone-seeded';
     const IDB_TIMEOUT_MS = 4000;
 
     let db = null;
     let memos = [];
     let currentTab = 'todo';
+    let searchQuery = '';
+    let searchOpen = false;
+    let storagePersisted = false;
+    let recoveredFromFallback = false;
+    let pendingBackupMemos = null;
     let editingMemoId = null;
     let draftPhotos = [];
     let toastTimer = null;
@@ -2214,6 +2584,23 @@
     let isSavingMemo = false;
     let appReady = false;
     let pendingNativeAction = null;
+
+    async function requestPersistentStorage() {
+      try {
+        if (navigator.storage && typeof navigator.storage.persisted === 'function') {
+          const already = await navigator.storage.persisted();
+          if (already) {
+            storagePersisted = true;
+            return true;
+          }
+        }
+        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+          storagePersisted = Boolean(await navigator.storage.persist());
+          return storagePersisted;
+        }
+      } catch {}
+      return false;
+    }
 
     function readFallbackMemos() {
       try {
@@ -2287,6 +2674,41 @@
       }
     }
 
+    function replaceAllMemosInDB(list) {
+      return new Promise((resolve) => {
+        memos = Array.isArray(list) ? list : [];
+        syncFallback();
+        if (!db) {
+          resolve();
+          return;
+        }
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(finish, IDB_TIMEOUT_MS * 2);
+
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          store.clear();
+          for (const item of memos) {
+            if (item && item.id) {
+              store.put(item);
+            }
+          }
+          tx.oncomplete = finish;
+          tx.onerror = finish;
+          tx.onabort = finish;
+        } catch {
+          finish();
+        }
+      });
+    }
+
     function getAllMemos() {
       return new Promise((resolve) => {
         if (!db) {
@@ -2305,7 +2727,20 @@
         try {
           const tx = db.transaction(STORE_NAME, 'readonly');
           const req = tx.objectStore(STORE_NAME).getAll();
-          req.onsuccess = () => finish(Array.isArray(req.result) ? req.result : []);
+          req.onsuccess = () => {
+            const idbList = Array.isArray(req.result) ? req.result : [];
+            if (idbList.length > 0) {
+              finish(idbList);
+              return;
+            }
+            const fallbackList = readFallbackMemos();
+            if (fallbackList.length > 0) {
+              recoveredFromFallback = true;
+              finish(fallbackList);
+              return;
+            }
+            finish([]);
+          };
           req.onerror = () => finish(readFallbackMemos());
           tx.onerror = () => finish(readFallbackMemos());
           tx.onabort = () => finish(readFallbackMemos());
@@ -2380,7 +2815,19 @@
 
     async function seedIfEmpty() {
       const existing = await getAllMemos();
-      if (existing.length > 0) return existing;
+      if (existing.length > 0) {
+        try { localStorage.setItem(SEEDED_FLAG_KEY, '1'); } catch {}
+        if (recoveredFromFallback && db) {
+          await replaceAllMemosInDB(existing);
+        }
+        return existing;
+      }
+
+      try {
+        if (localStorage.getItem(SEEDED_FLAG_KEY) === '1') {
+          return [];
+        }
+      } catch {}
 
       const now = Date.now();
       const todayStr = getTodayStr();
@@ -2436,6 +2883,7 @@
       for (const s of samples) {
         await putMemo(s);
       }
+      try { localStorage.setItem(SEEDED_FLAG_KEY, '1'); } catch {}
       return samples;
     }
 
@@ -2819,6 +3267,100 @@
        ========================================================================= */
     let lastRenderedTodayStr = '';
 
+    function getSearchTerms(query) {
+      return String(query || '')
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    function matchesSearchQuery(memo, query) {
+      const terms = getSearchTerms(query);
+      if (terms.length === 0) return true;
+      const schedBadge = formatScheduleBadge(memo);
+      const { date, endDate } = getSchedule(memo);
+      const haystack = [
+        memo.title || '',
+        memo.content || '',
+        schedBadge || '',
+        date || '',
+        endDate || '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      return terms.every((term) => haystack.includes(term));
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightSearchHTML(text, query) {
+      const safe = escapeHTML(text);
+      const terms = getSearchTerms(query);
+      if (terms.length === 0) return safe;
+      const escapedTerms = terms
+        .map((t) => escapeRegExp(escapeHTML(t)))
+        .filter(Boolean)
+        .sort((a, b) => b.length - a.length);
+      if (escapedTerms.length === 0) return safe;
+      const regex = new RegExp(`(${escapedTerms.join('|')})`, 'gi');
+      return safe.replace(regex, '<mark class="search-hl">$1</mark>');
+    }
+
+    function updateSearchStatus(todoMatches, doneMatches) {
+      const statusRow = document.getElementById('search-status-row');
+      const statusText = document.getElementById('search-status-text');
+      const otherBtn = document.getElementById('search-other-tab-btn');
+      const clearBtn = document.getElementById('search-clear-btn');
+      const hasQuery = getSearchTerms(searchQuery).length > 0;
+
+      if (clearBtn) clearBtn.classList.toggle('show', String(searchQuery).length > 0);
+      if (!statusRow || !statusText || !otherBtn) return;
+
+      if (!hasQuery) {
+        statusRow.classList.remove('show');
+        otherBtn.style.display = 'none';
+        return;
+      }
+
+      const curCount = currentTab === 'done' ? doneMatches : todoMatches;
+      const otherCount = currentTab === 'done' ? todoMatches : doneMatches;
+      const otherLabel = currentTab === 'done' ? '할 일' : '완료됨';
+
+      statusRow.classList.add('show');
+      statusText.textContent = `검색 결과 ${curCount}건 (전체 ${todoMatches + doneMatches}건)`;
+      if (otherCount > 0) {
+        otherBtn.textContent = `${otherLabel} ${otherCount}건 보기`;
+        otherBtn.dataset.targetTab = currentTab === 'done' ? 'todo' : 'done';
+        otherBtn.style.display = 'inline-block';
+      } else {
+        otherBtn.style.display = 'none';
+      }
+    }
+
+    function setSearchOpen(open) {
+      searchOpen = Boolean(open);
+      const wrap = document.getElementById('search-bar-wrap');
+      const btn = document.getElementById('search-toggle-btn');
+      const input = document.getElementById('search-input');
+      if (wrap) wrap.classList.toggle('open', searchOpen);
+      if (btn) {
+        btn.classList.toggle('active', searchOpen);
+        btn.setAttribute('aria-expanded', String(searchOpen));
+      }
+      if (searchOpen) {
+        if (input) {
+          setTimeout(() => input.focus(), 30);
+        }
+      } else if (searchQuery) {
+        searchQuery = '';
+        if (input) input.value = '';
+        renderApp();
+      }
+    }
+
     function updateHeaderAndTabs() {
       const todoCount = memos.filter((m) => !m.isCompleted).length;
       const doneCount = memos.filter((m) => m.isCompleted).length;
@@ -2839,6 +3381,14 @@
     function renderApp() {
       updateHeaderAndTabs();
       const container = document.getElementById('main-content');
+      const hasQuery = getSearchTerms(searchQuery).length > 0;
+      const todoMatches = hasQuery
+        ? memos.filter((m) => !m.isCompleted && matchesSearchQuery(m, searchQuery)).length
+        : 0;
+      const doneMatches = hasQuery
+        ? memos.filter((m) => m.isCompleted && matchesSearchQuery(m, searchQuery)).length
+        : 0;
+      updateSearchStatus(todoMatches, doneMatches);
 
       if (currentTab === 'done') {
         renderDoneTab(container);
@@ -2850,9 +3400,10 @@
     }
 
     function renderTodoTab(container) {
-      const pinnedList = getPinnedIncomplete();
+      const hasQuery = getSearchTerms(searchQuery).length > 0;
+      const pinnedList = getPinnedIncomplete().filter((m) => matchesSearchQuery(m, searchQuery));
       const normalList = memos
-        .filter((m) => !m.isCompleted && !m.isPinned)
+        .filter((m) => !m.isCompleted && !m.isPinned && matchesSearchQuery(m, searchQuery))
         .sort((a, b) => {
           const dA = getSchedule(a).date || '9999-12-31';
           const dB = getSchedule(b).date || '9999-12-31';
@@ -2861,6 +3412,15 @@
         });
 
       if (pinnedList.length === 0 && normalList.length === 0) {
+        if (hasQuery) {
+          container.innerHTML = `
+            <div class="empty-card">
+              <div class="empty-title">검색 결과가 없어요</div>
+              <div class="empty-desc">다른 키워드로 검색하거나 완료됨 탭을 확인해 보세요</div>
+            </div>
+          `;
+          return;
+        }
         container.innerHTML = `
           <div class="empty-card">
             <div class="empty-icon-circle">
@@ -2885,7 +3445,7 @@
               <span class="section-hint">${pinnedList.length}개</span>
             </div>
             <div class="card-list">
-              ${pinnedList.map((m, idx) => createCardHTML(m, idx, pinnedList.length)).join('')}
+              ${pinnedList.map((m, idx) => createCardHTML(m, idx, hasQuery ? 0 : pinnedList.length)).join('')}
             </div>
           </section>
         `;
@@ -2910,17 +3470,25 @@
     }
 
     function renderDoneTab(container) {
+      const hasQuery = getSearchTerms(searchQuery).length > 0;
       const list = memos
-        .filter((m) => m.isCompleted)
+        .filter((m) => m.isCompleted && matchesSearchQuery(m, searchQuery))
         .sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
 
       if (list.length === 0) {
-        container.innerHTML = `
-          <div class="empty-card">
-            <div class="empty-title">완료된 메모가 아직 없어요</div>
-            <div class="empty-desc">할 일을 체크하면 이곳에 차곡차곡 쌓여요</div>
-          </div>
-        `;
+        container.innerHTML = hasQuery
+          ? `
+            <div class="empty-card">
+              <div class="empty-title">검색 결과가 없어요</div>
+              <div class="empty-desc">다른 키워드로 검색하거나 할 일 탭을 확인해 보세요</div>
+            </div>
+          `
+          : `
+            <div class="empty-card">
+              <div class="empty-title">완료된 메모가 아직 없어요</div>
+              <div class="empty-desc">할 일을 체크하면 이곳에 차곡차곡 쌓여요</div>
+            </div>
+          `;
         return;
       }
 
@@ -2972,8 +3540,8 @@
 
           <div class="card-body-wrap" onclick="openEditor('${memo.id}')">
             ${(pinBadge || scheduleBadge || ddayBadge || alarmBadge) ? `<div class="badge-row">${pinBadge}${scheduleBadge}${ddayBadge}${alarmBadge}</div>` : ''}
-            <div class="card-title ${memo.isCompleted ? 'done' : ''}">${escapeHTML(memo.title || '제목 없음')}</div>
-            ${memo.content ? `<div class="card-text ${memo.isCompleted ? 'done' : ''}">${escapeHTML(memo.content)}</div>` : ''}
+            <div class="card-title ${memo.isCompleted ? 'done' : ''}">${highlightSearchHTML(memo.title || '제목 없음', searchQuery)}</div>
+            ${memo.content ? `<div class="card-text ${memo.isCompleted ? 'done' : ''}">${highlightSearchHTML(memo.content, searchQuery)}</div>` : ''}
             ${photoCount > 0 ? `<div class="photo-count-label">사진 ${photoCount}장</div>` : ''}
           </div>
 
@@ -2987,6 +3555,277 @@
           ${arrows}
         </div>
       `;
+    }
+
+    /* =========================================================================
+       5-1. 메모 텍스트 공유 (제목 · 일정 · 상세 내용만 추출)
+       ========================================================================= */
+    function buildShareTextFromEditor() {
+      const title = (document.getElementById('input-title')?.value || '').trim();
+      const content = (document.getElementById('input-content')?.value || '').trim();
+      const schedDate = document.getElementById('input-schedule-date')?.value || '';
+      const schedEnd =
+        currentScheduleMode === 'range'
+          ? (document.getElementById('input-schedule-end-date')?.value || '')
+          : '';
+
+      let scheduleLine = '';
+      if (schedDate && parseLocalDate(schedDate)) {
+        const y = schedDate.slice(0, 4);
+        const formatted =
+          schedEnd && parseLocalDate(schedEnd) && schedEnd > schedDate && schedEnd.slice(0, 7) === schedDate.slice(0, 7)
+            ? formatKoreanDateRange(schedDate, schedEnd)
+            : formatKoreanDateWithDay(schedDate);
+        scheduleLine = `일정: ${y}년 ${formatted}`;
+      }
+
+      if (!title && !content && !scheduleLine) {
+        return { title: '', text: '' };
+      }
+
+      const lines = [];
+      if (title) lines.push(`[${title}]`);
+      if (scheduleLine) lines.push(scheduleLine);
+      if (content) {
+        if (lines.length > 0) lines.push('');
+        lines.push(content);
+      }
+      return { title: title || '마이노트 메모', text: lines.join('\n') };
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    async function shareCurrentEditorMemo() {
+      const { title, text } = buildShareTextFromEditor();
+      if (!text) {
+        showToast('공유할 제목이나 내용을 입력해 주세요');
+        return;
+      }
+
+      try {
+        if (
+          window.AndroidWidgetBridge &&
+          typeof window.AndroidWidgetBridge.shareText === 'function'
+        ) {
+          const ok = window.AndroidWidgetBridge.shareText(title, text);
+          if (ok) return;
+        }
+      } catch {}
+
+      if (navigator.share && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title, text });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      const copied = await copyTextToClipboard(text);
+      if (copied) {
+        showToast('메모 내용을 복사했어요 · 원하는 곳에 붙여넣기 하세요');
+      } else {
+        showToast('공유를 지원하지 않는 환경이에요');
+      }
+    }
+
+    /* =========================================================================
+       5-2. 데이터 백업 · 복원 (JSON)
+       ========================================================================= */
+    function updateBackupStatsUI() {
+      const todoCount = memos.filter((m) => !m.isCompleted).length;
+      const doneCount = memos.filter((m) => m.isCompleted).length;
+      const photoCount = memos.reduce((acc, m) => acc + ((m.photos && m.photos.length) || 0), 0);
+      let sizeKb = 0;
+      try {
+        sizeKb = Math.max(1, Math.round(new Blob([JSON.stringify(memos)]).size / 1024));
+      } catch {}
+      const sizeText = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)}MB` : `${sizeKb}KB`;
+
+      const mainEl = document.getElementById('backup-stats-main');
+      const pillEl = document.getElementById('backup-persist-pill');
+      if (mainEl) {
+        mainEl.textContent = `메모 ${memos.length}개 (할 일 ${todoCount} · 완료 ${doneCount}) · 사진 ${photoCount}장 · 약 ${sizeText}`;
+      }
+      if (pillEl) {
+        pillEl.textContent = storagePersisted
+          ? '🛡️ 영구 저장 승인됨 · 이중 저장 보호 중'
+          : '🛡️ IndexedDB + 로컬 이중 저장 보호 중';
+      }
+    }
+
+    function openBackupModal() {
+      pendingBackupMemos = null;
+      const importBox = document.getElementById('backup-import-box');
+      if (importBox) importBox.classList.remove('show');
+      updateBackupStatsUI();
+      document.getElementById('backup-modal').classList.add('open');
+      updateBodyScrollLock();
+    }
+
+    function closeBackupModal() {
+      pendingBackupMemos = null;
+      const importBox = document.getElementById('backup-import-box');
+      if (importBox) importBox.classList.remove('show');
+      const modal = document.getElementById('backup-modal');
+      if (modal) modal.classList.remove('open');
+      updateBodyScrollLock();
+    }
+
+    function buildBackupPayloadJSON() {
+      let currentTheme = 'light';
+      try {
+        currentTheme = localStorage.getItem('mynote-standalone-theme') === 'dark' ? 'dark' : 'light';
+      } catch {}
+      return JSON.stringify(
+        {
+          app: 'myNote',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          theme: currentTheme,
+          memos,
+        },
+        null,
+        2
+      );
+    }
+
+    function exportBackupFile() {
+      const jsonStr = buildBackupPayloadJSON();
+      const now = new Date();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+      const filename = `mynote_backup_${stamp}.json`;
+
+      try {
+        if (
+          window.AndroidWidgetBridge &&
+          typeof window.AndroidWidgetBridge.saveBackupFile === 'function'
+        ) {
+          const ok = window.AndroidWidgetBridge.saveBackupFile(jsonStr, filename);
+          if (ok) {
+            showToast('내 파일 > Download > MyNote에 백업했어요', null, 3600);
+            return;
+          }
+        }
+      } catch {}
+
+      try {
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('백업 파일을 다운로드했어요');
+      } catch {
+        showToast('백업 파일 저장에 실패했어요');
+      }
+    }
+
+    function sanitizeImportedMemos(rawList) {
+      if (!Array.isArray(rawList)) return null;
+      const now = Date.now();
+      const cleaned = [];
+      for (let i = 0; i < rawList.length; i++) {
+        const item = rawList[i];
+        if (!item || typeof item !== 'object') continue;
+        const id = String(item.id || `restored-${now}-${i}`).trim();
+        cleaned.push({
+          id,
+          title: typeof item.title === 'string' ? item.title : '제목 없음',
+          content: typeof item.content === 'string' ? item.content : '',
+          isCompleted: Boolean(item.isCompleted),
+          isPinned: Boolean(item.isPinned),
+          orderNo: Number(item.orderNo) || i + 1,
+          scheduleDate: typeof item.scheduleDate === 'string' ? item.scheduleDate : '',
+          scheduleEndDate: typeof item.scheduleEndDate === 'string' ? item.scheduleEndDate : '',
+          alarmDate: typeof item.alarmDate === 'string' ? item.alarmDate : '',
+          alarmTime: typeof item.alarmTime === 'string' ? normalizeAlarmTime(item.alarmTime) : '',
+          notified: Boolean(item.notified),
+          photos: Array.isArray(item.photos)
+            ? item.photos.filter((p) => typeof p === 'string' && p.startsWith('data:image/'))
+            : [],
+          createdAt: Number(item.createdAt) || now,
+          updatedAt: Number(item.updatedAt) || Number(item.createdAt) || now,
+        });
+      }
+      return cleaned;
+    }
+
+    function handleBackupFileText(text) {
+      try {
+        const parsed = JSON.parse(text);
+        const rawList = Array.isArray(parsed) ? parsed : parsed && parsed.memos;
+        const sanitized = sanitizeImportedMemos(rawList);
+        if (!sanitized) {
+          showToast('올바른 마이노트 백업 파일이 아니에요');
+          return;
+        }
+        pendingBackupMemos = sanitized;
+        const photoCnt = sanitized.reduce((acc, m) => acc + m.photos.length, 0);
+        const summaryEl = document.getElementById('backup-import-summary');
+        const boxEl = document.getElementById('backup-import-box');
+        if (summaryEl) {
+          summaryEl.textContent = `백업 파일에서 메모 ${sanitized.length}개(사진 ${photoCnt}장)를 찾았어요. 어떻게 복원할까요?`;
+        }
+        if (boxEl) boxEl.classList.add('show');
+      } catch {
+        showToast('백업 파일을 읽을 수 없어요 (JSON 형식 확인)');
+      }
+    }
+
+    async function applyBackupImport(mode) {
+      if (!Array.isArray(pendingBackupMemos)) return;
+      const incoming = pendingBackupMemos;
+      let nextMemos;
+
+      if (mode === 'replace') {
+        nextMemos = incoming;
+      } else {
+        const byId = new Map();
+        for (const m of memos) byId.set(m.id, m);
+        for (const inc of incoming) {
+          const prev = byId.get(inc.id);
+          if (!prev || (inc.updatedAt || 0) >= (prev.updatedAt || 0)) {
+            byId.set(inc.id, inc);
+          }
+        }
+        nextMemos = Array.from(byId.values());
+      }
+
+      try { localStorage.setItem(SEEDED_FLAG_KEY, '1'); } catch {}
+      await replaceAllMemosInDB(nextMemos);
+      closeBackupModal();
+      renderApp();
+      showToast(
+        mode === 'replace'
+          ? `백업으로 메모 ${nextMemos.length}개를 복원했어요`
+          : `기존 메모와 합쳐 총 ${nextMemos.length}개가 되었어요`
+      );
     }
 
     function syncNativeAlarms() {
@@ -4504,6 +5343,61 @@
       document.getElementById('fab-add-btn').addEventListener('click', () => openEditor(null));
       document.getElementById('editor-close-btn').addEventListener('click', closeEditor);
       document.getElementById('editor-save-btn').addEventListener('click', saveMemo);
+      document.getElementById('editor-share-btn').addEventListener('click', shareCurrentEditorMemo);
+
+      document.getElementById('search-toggle-btn').addEventListener('click', () => {
+        setSearchOpen(!searchOpen);
+      });
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value || '';
+        renderApp();
+      });
+      document.getElementById('search-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setSearchOpen(false);
+        }
+      });
+      document.getElementById('search-clear-btn').addEventListener('click', () => {
+        searchQuery = '';
+        const input = document.getElementById('search-input');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+        renderApp();
+      });
+      document.getElementById('search-other-tab-btn').addEventListener('click', (e) => {
+        const target = e.currentTarget.dataset.targetTab;
+        if (target === 'todo' || target === 'done') {
+          switchTab(target);
+        }
+      });
+
+      document.getElementById('backup-open-btn').addEventListener('click', openBackupModal);
+      document.getElementById('backup-close-btn').addEventListener('click', closeBackupModal);
+      document.getElementById('backup-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'backup-modal') closeBackupModal();
+      });
+      document.getElementById('backup-export-btn').addEventListener('click', exportBackupFile);
+      document.getElementById('backup-import-btn').addEventListener('click', () => {
+        const fileInput = document.getElementById('backup-file-input');
+        if (fileInput) fileInput.click();
+      });
+      document.getElementById('backup-file-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => handleBackupFileText(String(reader.result || ''));
+        reader.onerror = () => showToast('백업 파일을 읽지 못했어요');
+        reader.readAsText(file, 'utf-8');
+      });
+      document.getElementById('backup-merge-btn').addEventListener('click', () => applyBackupImport('merge'));
+      document.getElementById('backup-replace-btn').addEventListener('click', () => applyBackupImport('replace'));
+      document.getElementById('backup-import-cancel-btn').addEventListener('click', () => {
+        pendingBackupMemos = null;
+        document.getElementById('backup-import-box').classList.remove('show');
+      });
 
       document.getElementById('editor-modal').addEventListener('click', (e) => {
         if (e.target.id === 'editor-modal') closeEditor();
@@ -4640,10 +5534,14 @@
         }
       });
 
+      requestPersistentStorage();
       await openDatabase();
       memos = await seedIfEmpty();
       appReady = true;
       renderApp();
+      if (recoveredFromFallback) {
+        showToast('로컬 백업에서 메모를 자동 복구했어요', null, 3600);
+      }
       startAlarmChecker();
       checkNativeApkUpdate();
 

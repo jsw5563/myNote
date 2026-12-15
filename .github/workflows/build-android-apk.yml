@@ -54,10 +54,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="latest-apk"
-          NOTES="마이노트 안드로이드 앱 최신 빌드 (v1.2.1: 일정/알림 초기화 분리, 기간 요일 표기 개선, 목록 스크롤바 숨김 및 화면 늘어남 방지, 라이트/다크 세그먼트 스위치 개선, 무료 백그라운드 푸시 알림, 갤럭시 홈 위젯). 아래 **MyNote.apk**를 갤럭시 폰에서 받아 설치해 주세요."
+          NOTES="마이노트 안드로이드 앱 최신 빌드 (v1.3.0: 제목·본문·날짜 실시간 검색, 메모 텍스트 공유, JSON 백업/복원(Download/MyNote), 저장소 자동 복구 보강, 오늘 날짜·D-DAY/D+N 배지, 무료 백그라운드 푸시 알림, 갤럭시 홈 위젯). 아래 **MyNote.apk**를 갤럭시 폰에서 받아 설치해 주세요."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" android/build/MyNote.apk --clobber
-            gh release edit "$TAG" --title "마이노트 Android APK (최신 v1.2.1)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "마이노트 Android APK (최신 v1.3.0)" --notes "$NOTES" --latest
           else
-            gh release create "$TAG" android/build/MyNote.apk --title "마이노트 Android APK (최신 v1.2.1)" --notes "$NOTES" --latest
+            gh release create "$TAG" android/build/MyNote.apk --title "마이노트 Android APK (최신 v1.3.0)" --notes "$NOTES" --latest
           fi
