@@ -42,13 +42,28 @@ public final class WidgetStore {
 
     public static final class WidgetState {
         public final boolean isDark;
+        public final String widgetThemeMode;
+        public final int bgOpacity;
         public final int totalCount;
         public final List<MemoItem> items;
 
-        public WidgetState(boolean isDark, int totalCount, List<MemoItem> items) {
+        public WidgetState(
+                boolean isDark,
+                String widgetThemeMode,
+                int bgOpacity,
+                int totalCount,
+                List<MemoItem> items) {
             this.isDark = isDark;
+            this.widgetThemeMode = widgetThemeMode != null ? widgetThemeMode : "auto";
+            this.bgOpacity = Math.max(0, Math.min(100, bgOpacity));
             this.totalCount = totalCount;
             this.items = items;
+        }
+
+        public boolean resolvedWidgetIsDark() {
+            if ("dark".equals(widgetThemeMode)) return true;
+            if ("light".equals(widgetThemeMode)) return false;
+            return isDark;
         }
     }
 
@@ -63,17 +78,22 @@ public final class WidgetStore {
     public static WidgetState loadState(Context context) {
         List<MemoItem> items = new ArrayList<>();
         if (context == null) {
-            return new WidgetState(false, 0, items);
+            return new WidgetState(false, "auto", 100, 0, items);
         }
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String raw = prefs.getString(KEY_STATE_JSON, null);
         if (raw == null || raw.isEmpty()) {
-            return new WidgetState(false, 0, items);
+            return new WidgetState(false, "auto", 100, 0, items);
         }
 
         try {
             JSONObject obj = new JSONObject(raw);
             boolean isDark = "dark".equals(obj.optString("theme", "light"));
+            String widgetThemeMode = obj.optString("widgetThemeMode", "auto");
+            if (!"light".equals(widgetThemeMode) && !"dark".equals(widgetThemeMode)) {
+                widgetThemeMode = "auto";
+            }
+            int bgOpacity = obj.optInt("widgetBgOpacity", 100);
             JSONArray arr = obj.optJSONArray("items");
             if (arr != null) {
                 for (int i = 0; i < arr.length(); i++) {
@@ -91,9 +111,9 @@ public final class WidgetStore {
                 }
             }
             int totalCount = obj.optInt("totalCount", items.size());
-            return new WidgetState(isDark, totalCount, items);
+            return new WidgetState(isDark, widgetThemeMode, bgOpacity, totalCount, items);
         } catch (Exception e) {
-            return new WidgetState(false, 0, items);
+            return new WidgetState(false, "auto", 100, 0, items);
         }
     }
 }

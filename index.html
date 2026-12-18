@@ -2116,6 +2116,158 @@
       padding: 4px;
       text-align: center;
     }
+
+    /* 홈 화면 위젯 꾸미기 섹션 */
+    .settings-section-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .widget-cfg-card {
+      background-color: var(--bg-field);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .widget-preview-stage {
+      border-radius: 18px;
+      padding: 12px;
+      background: linear-gradient(135deg, #3B82F6 0%, #6366F1 48%, #EC4899 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .widget-preview-box {
+      border-radius: 16px;
+      padding: 11px 13px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .widget-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .widget-preview-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .widget-preview-count {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .widget-preview-plus {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .widget-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .widget-preview-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.8px solid currentColor;
+      opacity: 0.45;
+      flex-shrink: 0;
+    }
+
+    .widget-slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .widget-slider-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--toss-blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .widget-range-input {
+      width: 100%;
+      accent-color: var(--accent-btn-bg);
+      cursor: pointer;
+    }
+
+    .widget-preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .widget-preset-btn {
+      padding: 7px 4px;
+      border-radius: 10px;
+      background-color: var(--bg-surface);
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .widget-preset-btn.active {
+      background-color: var(--toss-blue-soft);
+      color: var(--toss-blue);
+      box-shadow: inset 0 0 0 1.2px var(--toss-blue);
+    }
+
+    .widget-theme-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      border-radius: 12px;
+      background-color: var(--bg-tab-bar);
+    }
+
+    .widget-theme-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .widget-theme-btn.active {
+      background-color: var(--bg-tab-active);
+      color: var(--text-main);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
   </style>
 </head>
 <body>
@@ -2144,11 +2296,12 @@
               </svg>
               <span>검색</span>
             </button>
-            <button type="button" class="header-tool-btn" id="backup-open-btn" aria-label="백업 및 복원">
-              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 11l-4-4m4 4l4-4M4 19h16" />
+            <button type="button" class="header-tool-btn" id="backup-open-btn" aria-label="설정 및 백업">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
               </svg>
-              <span>백업</span>
+              <span>설정</span>
             </button>
           </div>
         </div>
@@ -2469,19 +2622,69 @@
     </div>
   </div>
 
-  <!-- 데이터 백업 및 복원 바텀시트 -->
+  <!-- 설정 및 데이터 백업·복원 바텀시트 -->
   <div class="modal-backdrop" id="backup-modal">
-    <div class="bottom-sheet" style="max-height:85dvh;">
+    <div class="bottom-sheet" style="max-height:88dvh;">
       <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
 
       <div class="sheet-header">
-        <h2 class="sheet-title">데이터 백업 · 복원</h2>
+        <h2 class="sheet-title">설정 · 백업</h2>
         <div class="sheet-header-actions">
           <button type="button" class="btn-close-circle" id="backup-close-btn" aria-label="닫기">✕</button>
         </div>
       </div>
 
       <div class="sheet-scroll">
+        <!-- 홈 화면 위젯 꾸미기 -->
+        <div class="settings-section-label">홈 화면 위젯 꾸미기</div>
+        <div class="widget-cfg-card">
+          <div class="widget-preview-stage">
+            <div class="widget-preview-box" id="widget-preview-box">
+              <div class="widget-preview-head">
+                <span class="widget-preview-title">
+                  <img src="icon-192.png" alt="" width="16" height="16" style="border-radius:4px;" />
+                  <span>마이노트</span>
+                  <span class="widget-preview-count" id="widget-preview-count">3</span>
+                </span>
+                <span class="widget-preview-plus" id="widget-preview-plus">+</span>
+              </div>
+              <div class="widget-preview-row">
+                <span class="widget-preview-dot"></span>
+                <span>오늘 일정 미리보기</span>
+              </div>
+              <div class="widget-preview-row" style="opacity:0.75;">
+                <span class="widget-preview-dot"></span>
+                <span>홈 화면에서 바로 확인해요</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="widget-slider-head">
+              <span class="mini-label" style="margin-bottom:0;">위젯 배경 불투명도</span>
+              <span class="widget-slider-val" id="widget-opacity-label">100%</span>
+            </div>
+            <input type="range" class="widget-range-input" id="widget-opacity-slider" min="0" max="100" step="5" value="100" aria-label="위젯 배경 불투명도" />
+            <div class="widget-preset-row" id="widget-opacity-presets">
+              <button type="button" class="widget-preset-btn" data-opacity="0">투명 0%</button>
+              <button type="button" class="widget-preset-btn" data-opacity="35">은은 35%</button>
+              <button type="button" class="widget-preset-btn" data-opacity="70">반투명 70%</button>
+              <button type="button" class="widget-preset-btn active" data-opacity="100">불투명</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="mini-label">위젯 테마 (배경화면 맞춤 글자색)</span>
+            <div class="widget-theme-switch" id="widget-theme-switch">
+              <button type="button" class="widget-theme-btn active" data-wtheme="auto">앱과 동일</button>
+              <button type="button" class="widget-theme-btn" data-wtheme="light">밝은 위젯</button>
+              <button type="button" class="widget-theme-btn" data-wtheme="dark">어두운 위젯</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 데이터 백업 · 복원 -->
+        <div class="settings-section-label">데이터 백업 · 복원</div>
         <div class="backup-stats-card">
           <div class="backup-stats-main" id="backup-stats-main">저장된 메모 0개</div>
           <div class="backup-stats-sub" id="backup-stats-sub">메모와 사진은 휴대폰 내부(IndexedDB + 로컬 이중 저장)에만 안전하게 보관돼요.</div>
@@ -3676,8 +3879,133 @@
     }
 
     /* =========================================================================
-       5-2. 데이터 백업 · 복원 (JSON)
+       5-2. 홈 화면 위젯 꾸미기 및 데이터 백업 · 복원 (JSON)
        ========================================================================= */
+    const WIDGET_OPACITY_KEY = 'mynote-widget-opacity';
+    const WIDGET_THEME_KEY = 'mynote-widget-theme';
+    let widgetBgOpacity = 100;
+    let widgetThemeMode = 'auto';
+
+    function clampWidgetOpacity(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return 100;
+      return Math.max(0, Math.min(100, Math.round(n)));
+    }
+
+    function normalizeWidgetTheme(mode) {
+      return mode === 'light' || mode === 'dark' ? mode : 'auto';
+    }
+
+    function loadWidgetPrefs() {
+      try {
+        const rawOpacity = localStorage.getItem(WIDGET_OPACITY_KEY);
+        if (rawOpacity !== null && rawOpacity !== '') {
+          widgetBgOpacity = clampWidgetOpacity(rawOpacity);
+        }
+        const rawTheme = localStorage.getItem(WIDGET_THEME_KEY);
+        if (rawTheme) {
+          widgetThemeMode = normalizeWidgetTheme(rawTheme);
+        }
+      } catch {}
+    }
+
+    function updateWidgetSettingsUI() {
+      const labelEl = document.getElementById('widget-opacity-label');
+      const sliderEl = document.getElementById('widget-opacity-slider');
+      const boxEl = document.getElementById('widget-preview-box');
+      const stageEl = boxEl ? boxEl.parentElement : null;
+      const countEl = document.getElementById('widget-preview-count');
+      const plusEl = document.getElementById('widget-preview-plus');
+
+      if (labelEl) labelEl.textContent = `${widgetBgOpacity}%`;
+      if (sliderEl && Number(sliderEl.value) !== widgetBgOpacity) {
+        sliderEl.value = String(widgetBgOpacity);
+      }
+
+      document.querySelectorAll('#widget-opacity-presets .widget-preset-btn').forEach((btn) => {
+        const isMatch = Number(btn.dataset.opacity) === widgetBgOpacity;
+        btn.classList.toggle('active', isMatch);
+        btn.setAttribute('aria-pressed', String(isMatch));
+      });
+
+      document.querySelectorAll('#widget-theme-switch .widget-theme-btn').forEach((btn) => {
+        const isMatch = btn.dataset.wtheme === widgetThemeMode;
+        btn.classList.toggle('active', isMatch);
+        btn.setAttribute('aria-pressed', String(isMatch));
+      });
+
+      const appIsDark = document.documentElement.classList.contains('dark');
+      const previewDark = widgetThemeMode === 'dark' || (widgetThemeMode === 'auto' && appIsDark);
+      const alpha = widgetBgOpacity / 100;
+
+      if (stageEl) {
+        stageEl.style.background = previewDark
+          ? 'linear-gradient(135deg, #1E293B 0%, #3730A3 52%, #701A75 100%)'
+          : 'linear-gradient(135deg, #BFDBFE 0%, #C7D2FE 50%, #FBCFE8 100%)';
+      }
+
+      if (boxEl) {
+        if (previewDark) {
+          boxEl.style.backgroundColor = `rgba(30, 30, 36, ${alpha.toFixed(2)})`;
+          boxEl.style.border = alpha > 0
+            ? `1px solid rgba(255, 255, 255, ${(0.14 * alpha).toFixed(2)})`
+            : '1px solid transparent';
+          boxEl.style.color = '#F9FAFB';
+        } else {
+          boxEl.style.backgroundColor = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+          boxEl.style.border = alpha > 0
+            ? `1px solid rgba(0, 27, 55, ${(0.08 * alpha).toFixed(2)})`
+            : '1px solid transparent';
+          boxEl.style.color = '#191F28';
+        }
+      }
+
+      if (countEl) {
+        const todoCount = memos.filter((m) => !m.isCompleted).length;
+        countEl.textContent = String(todoCount);
+        if (previewDark) {
+          countEl.style.backgroundColor = 'rgba(251, 191, 36, 0.18)';
+          countEl.style.color = '#FBBF24';
+        } else {
+          countEl.style.backgroundColor = '#E8F3FF';
+          countEl.style.color = '#3182F6';
+        }
+      }
+
+      if (plusEl) {
+        if (previewDark) {
+          plusEl.style.backgroundColor = 'rgba(255, 255, 255, 0.12)';
+          plusEl.style.color = '#F9FAFB';
+        } else {
+          plusEl.style.backgroundColor = 'rgba(0, 27, 55, 0.06)';
+          plusEl.style.color = '#191F28';
+        }
+      }
+    }
+
+    function setWidgetBgOpacity(val) {
+      widgetBgOpacity = clampWidgetOpacity(val);
+      try {
+        localStorage.setItem(WIDGET_OPACITY_KEY, String(widgetBgOpacity));
+      } catch {}
+      updateWidgetSettingsUI();
+      if (appReady) syncNativeWidget();
+    }
+
+    function setWidgetThemeMode(mode) {
+      const next = normalizeWidgetTheme(mode);
+      if (next === widgetThemeMode) {
+        updateWidgetSettingsUI();
+        return;
+      }
+      widgetThemeMode = next;
+      try {
+        localStorage.setItem(WIDGET_THEME_KEY, widgetThemeMode);
+      } catch {}
+      updateWidgetSettingsUI();
+      if (appReady) syncNativeWidget();
+    }
+
     function updateBackupStatsUI() {
       const todoCount = memos.filter((m) => !m.isCompleted).length;
       const doneCount = memos.filter((m) => m.isCompleted).length;
@@ -3704,6 +4032,7 @@
       pendingBackupMemos = null;
       const importBox = document.getElementById('backup-import-box');
       if (importBox) importBox.classList.remove('show');
+      updateWidgetSettingsUI();
       updateBackupStatsUI();
       document.getElementById('backup-modal').classList.add('open');
       updateBodyScrollLock();
@@ -3887,6 +4216,8 @@
           const isDark = document.documentElement.classList.contains('dark');
           const payload = {
             theme: isDark ? 'dark' : 'light',
+            widgetThemeMode,
+            widgetBgOpacity,
             totalCount: incomplete.length,
             items: incomplete.slice(0, 30).map((m) => {
               const { time } = getSchedule(m);
@@ -5321,6 +5652,7 @@
         localStorage.setItem('mynote-standalone-theme', isDark ? 'dark' : 'light');
       } catch (e) {}
       if (appReady) {
+        updateWidgetSettingsUI();
         syncNativeWidget();
       }
     }
@@ -5332,6 +5664,7 @@
       // 정적 3D 메모지 아이콘(favicon.png, apple-touch-icon.png, icon-192.png, manifest.json)을 그대로 사용합니다.
       // generateAppIcons()는 캔버스로 그린 아이콘으로 파비콘/터치 아이콘 href를 덮어쓰므로 호출하지 않습니다.
       // generateAppIcons();
+      loadWidgetPrefs();
       let savedTheme = null;
       try {
         savedTheme = localStorage.getItem('mynote-standalone-theme');
@@ -5402,6 +5735,33 @@
       document.getElementById('backup-modal').addEventListener('click', (e) => {
         if (e.target.id === 'backup-modal') closeBackupModal();
       });
+
+      const widgetOpacitySlider = document.getElementById('widget-opacity-slider');
+      if (widgetOpacitySlider) {
+        widgetOpacitySlider.addEventListener('input', (e) => {
+          setWidgetBgOpacity(Number(e.target.value));
+        });
+        widgetOpacitySlider.addEventListener('change', (e) => {
+          setWidgetBgOpacity(Number(e.target.value));
+        });
+      }
+      const widgetPresetRow = document.getElementById('widget-opacity-presets');
+      if (widgetPresetRow) {
+        widgetPresetRow.addEventListener('click', (e) => {
+          const btn = e.target.closest('.widget-preset-btn');
+          if (!btn) return;
+          setWidgetBgOpacity(Number(btn.dataset.opacity));
+        });
+      }
+      const widgetThemeSwitch = document.getElementById('widget-theme-switch');
+      if (widgetThemeSwitch) {
+        widgetThemeSwitch.addEventListener('click', (e) => {
+          const btn = e.target.closest('.widget-theme-btn');
+          if (!btn || !btn.dataset.wtheme) return;
+          setWidgetThemeMode(btn.dataset.wtheme);
+        });
+      }
+
       document.getElementById('backup-export-btn').addEventListener('click', exportBackupFile);
       document.getElementById('backup-import-btn').addEventListener('click', () => {
         const fileInput = document.getElementById('backup-file-input');
@@ -5456,7 +5816,7 @@
           'touchmove',
           (e) => {
             const scrollable = e.target.closest(
-              '.sheet-scroll, .tp-wheel, .tp-presets, .dp-year-strip, .alarm-quick-row, .lightbox-stage'
+              '.sheet-scroll, .widget-range-input, .tp-wheel, .tp-presets, .dp-year-strip, .alarm-quick-row, .lightbox-stage'
             );
             if (!scrollable) {
               e.preventDefault();

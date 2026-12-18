@@ -30,8 +30,17 @@ public class MyNoteWidgetProvider extends AppWidgetProvider {
 
     static void updateSingleWidget(Context context, AppWidgetManager manager, int appWidgetId) {
         WidgetStore.WidgetState state = WidgetStore.loadState(context);
-        int layoutId = state.isDark ? R.layout.widget_mynote_dark : R.layout.widget_mynote;
+        boolean widgetDark = state.resolvedWidgetIsDark();
+        int layoutId = widgetDark ? R.layout.widget_mynote_dark : R.layout.widget_mynote;
         RemoteViews views = new RemoteViews(context.getPackageName(), layoutId);
+
+        if (state.bgOpacity <= 0) {
+            views.setViewVisibility(R.id.widget_bg_image, android.view.View.GONE);
+        } else {
+            views.setViewVisibility(R.id.widget_bg_image, android.view.View.VISIBLE);
+            int alpha255 = Math.max(0, Math.min(255, Math.round(state.bgOpacity * 2.55f)));
+            views.setInt(R.id.widget_bg_image, "setImageAlpha", alpha255);
+        }
 
         views.setTextViewText(R.id.widget_count, String.valueOf(state.totalCount));
 

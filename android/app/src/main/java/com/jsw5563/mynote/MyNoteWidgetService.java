@@ -37,7 +37,7 @@ public class MyNoteWidgetService extends RemoteViewsService {
 
         private void reload() {
             WidgetStore.WidgetState state = WidgetStore.loadState(context);
-            this.isDark = state.isDark;
+            this.isDark = state.resolvedWidgetIsDark();
             this.items = state.items;
         }
 

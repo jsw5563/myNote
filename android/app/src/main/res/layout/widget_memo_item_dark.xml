@@ -39,7 +39,7 @@
                 android:paddingRight="6dp"
                 android:paddingBottom="1dp"
                 android:text="@string/widget_pin"
-                android:textColor="#64A8FF"
+                android:textColor="#FBBF24"
                 android:textSize="10sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -63,7 +63,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#8B95A1"
+            android:textColor="#B0B8C1"
             android:textSize="12sp"
             android:visibility="gone" />
     </LinearLayout>
@@ -73,7 +73,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:textColor="#64A8FF"
+        android:textColor="#FBBF24"
         android:textSize="11sp"
         android:textStyle="bold"
         android:visibility="gone" />
