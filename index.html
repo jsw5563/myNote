@@ -251,8 +251,7 @@
     .app-logo {
       width: 32px;
       height: 32px;
-      border-radius: 10px;
-      object-fit: cover;
+      object-fit: contain;
       flex-shrink: 0;
       display: block;
     }
@@ -2184,19 +2183,41 @@
 
     .widget-preview-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       padding: 5px 0;
+    }
+
+    .widget-preview-row-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .widget-preview-item-title {
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .widget-preview-item-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .widget-preview-dot {
       width: 12px;
       height: 12px;
+      margin-top: 3px;
       border-radius: 50%;
       border: 1.8px solid currentColor;
-      opacity: 0.45;
+      opacity: 0.5;
       flex-shrink: 0;
     }
 
@@ -2642,19 +2663,25 @@
             <div class="widget-preview-box" id="widget-preview-box">
               <div class="widget-preview-head">
                 <span class="widget-preview-title">
-                  <img src="icon-192.png" alt="" width="16" height="16" style="border-radius:4px;" />
-                  <span>마이노트</span>
+                  <img src="icon-192.png" alt="" width="18" height="18" style="object-fit:contain;" />
+                  <span id="widget-preview-appname">마이노트</span>
                   <span class="widget-preview-count" id="widget-preview-count">3</span>
                 </span>
                 <span class="widget-preview-plus" id="widget-preview-plus">+</span>
               </div>
               <div class="widget-preview-row">
                 <span class="widget-preview-dot"></span>
-                <span>오늘 일정 미리보기</span>
+                <div class="widget-preview-row-text">
+                  <span class="widget-preview-item-title">오늘 일정 미리보기</span>
+                  <span class="widget-preview-item-sub">📅 오늘 · <strong class="widget-preview-dday-today">D-DAY</strong> · 본문 내용 미리보기</span>
+                </div>
               </div>
-              <div class="widget-preview-row" style="opacity:0.75;">
+              <div class="widget-preview-row">
                 <span class="widget-preview-dot"></span>
-                <span>홈 화면에서 바로 확인해요</span>
+                <div class="widget-preview-row-text">
+                  <span class="widget-preview-item-title">다가오는 일정</span>
+                  <span class="widget-preview-item-sub">📅 이번 주 · <strong class="widget-preview-dday-other">D-3</strong> · 홈 화면에서 바로 확인해요</span>
+                </div>
               </div>
             </div>
           </div>
@@ -3940,24 +3967,51 @@
 
       if (stageEl) {
         stageEl.style.background = previewDark
-          ? 'linear-gradient(135deg, #1E293B 0%, #3730A3 52%, #701A75 100%)'
-          : 'linear-gradient(135deg, #BFDBFE 0%, #C7D2FE 50%, #FBCFE8 100%)';
+          ? 'linear-gradient(135deg, #94A3B8 0%, #64748B 52%, #475569 100%)'
+          : 'linear-gradient(135deg, #60A5FA 0%, #818CF8 52%, #C084FC 100%)';
       }
 
       if (boxEl) {
+        const titleColor = previewDark ? '#111827' : '#FFFFFF';
+        const titleShadow = previewDark ? 'none' : '0 1px 2px rgba(0, 0, 0, 0.28)';
+        const bodyColor = previewDark ? '#F3F4F6' : '#111827';
+        const bodyShadow = previewDark ? '0 1px 2px rgba(0, 0, 0, 0.28)' : 'none';
+        const ddayTodayColor = previewDark ? '#FF5A67' : '#F04452';
+        const ddayOtherColor = previewDark ? '#38BDF8' : '#0EA5E9';
+
         if (previewDark) {
           boxEl.style.backgroundColor = `rgba(30, 30, 36, ${alpha.toFixed(2)})`;
           boxEl.style.border = alpha > 0
             ? `1px solid rgba(255, 255, 255, ${(0.14 * alpha).toFixed(2)})`
             : '1px solid transparent';
-          boxEl.style.color = '#F9FAFB';
+          boxEl.style.color = '#F3F4F6';
         } else {
           boxEl.style.backgroundColor = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
           boxEl.style.border = alpha > 0
             ? `1px solid rgba(0, 27, 55, ${(0.08 * alpha).toFixed(2)})`
             : '1px solid transparent';
-          boxEl.style.color = '#191F28';
+          boxEl.style.color = '#111827';
         }
+
+        const appNameEl = document.getElementById('widget-preview-appname');
+        if (appNameEl) {
+          appNameEl.style.color = titleColor;
+          appNameEl.style.textShadow = titleShadow;
+        }
+        boxEl.querySelectorAll('.widget-preview-item-title').forEach((el) => {
+          el.style.color = titleColor;
+          el.style.textShadow = titleShadow;
+        });
+        boxEl.querySelectorAll('.widget-preview-item-sub').forEach((el) => {
+          el.style.color = bodyColor;
+          el.style.textShadow = bodyShadow;
+        });
+        boxEl.querySelectorAll('.widget-preview-dday-today').forEach((el) => {
+          el.style.color = ddayTodayColor;
+        });
+        boxEl.querySelectorAll('.widget-preview-dday-other').forEach((el) => {
+          el.style.color = ddayOtherColor;
+        });
       }
 
       if (countEl) {
@@ -3974,10 +4028,10 @@
 
       if (plusEl) {
         if (previewDark) {
-          plusEl.style.backgroundColor = 'rgba(255, 255, 255, 0.12)';
+          plusEl.style.backgroundColor = '#2C2E36';
           plusEl.style.color = '#F9FAFB';
         } else {
-          plusEl.style.backgroundColor = 'rgba(0, 27, 55, 0.06)';
+          plusEl.style.backgroundColor = '#F2F4F6';
           plusEl.style.color = '#191F28';
         }
       }

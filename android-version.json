@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "1.4.0",
+  "versionCode": 7,
+  "versionName": "1.4.1",
   "apkUrl": "https://github.com/jsw5563/myNote/releases/download/latest-apk/MyNote.apk",
-  "notes": "홈 화면 위젯 배경 투명도 조절(0~100%), 위젯 테마(자동/밝은/어두운) 커스텀 및 웜 앰버 다크 위젯 지원"
+  "notes": "위젯 라이트/다크 글자 색상 커스텀, 위젯 D-DAY(빨강)/D-N(하늘색) 색상 강조 및 투명 배경 노트 전용 아이콘 적용"
 }
