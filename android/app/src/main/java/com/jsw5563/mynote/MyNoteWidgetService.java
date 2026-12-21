@@ -2,14 +2,24 @@ package com.jsw5563.mynote;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class MyNoteWidgetService extends RemoteViewsService {
+    private static final Pattern DDAY_PATTERN =
+            Pattern.compile("(?<![A-Za-z0-9])(D-DAY|D-\\d+|D\\+\\d+)(?![A-Za-z0-9])");
 
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
@@ -51,6 +61,25 @@ public class MyNoteWidgetService extends RemoteViewsService {
             return items.size();
         }
 
+        private CharSequence formatSubWithDDayColors(String text) {
+            Matcher matcher = DDAY_PATTERN.matcher(text);
+            if (!matcher.find()) {
+                return text;
+            }
+            SpannableString span = new SpannableString(text);
+            int todayColor = isDark ? Color.parseColor("#FF5A67") : Color.parseColor("#F04452");
+            int otherColor = isDark ? Color.parseColor("#38BDF8") : Color.parseColor("#0EA5E9");
+            do {
+                String token = matcher.group(1);
+                int color = "D-DAY".equals(token) ? todayColor : otherColor;
+                int start = matcher.start(1);
+                int end = matcher.end(1);
+                span.setSpan(new ForegroundColorSpan(color), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                span.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            } while (matcher.find());
+            return span;
+        }
+
         @Override
         public RemoteViews getViewAt(int position) {
             if (position < 0 || position >= items.size()) {
@@ -73,7 +102,7 @@ public class MyNoteWidgetService extends RemoteViewsService {
             }
             if (sub.length() > 0) {
                 row.setViewVisibility(R.id.widget_item_sub, View.VISIBLE);
-                row.setTextViewText(R.id.widget_item_sub, sub.toString());
+                row.setTextViewText(R.id.widget_item_sub, formatSubWithDDayColors(sub.toString()));
             } else {
                 row.setViewVisibility(R.id.widget_item_sub, View.GONE);
             }

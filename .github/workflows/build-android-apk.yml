@@ -54,10 +54,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="latest-apk"
-          NOTES="마이노트 안드로이드 앱 최신 빌드 (v1.4.0: 홈 화면 위젯 배경 투명도 0~100% 커스텀, 위젯 글자/테마 독립 설정, 웜 앰버 골드 다크 테마·위젯, 제목·본문·날짜 검색, 텍스트 공유, JSON 백업/복원, 무료 백그라운드 푸시 알림). 아래 **MyNote.apk**를 갤럭시 폰에서 받아 설치해 주세요."
+          NOTES="마이노트 안드로이드 앱 최신 빌드 (v1.4.1: 위젯 라이트/다크 글자색 개선, 위젯 D-DAY 빨강·하늘색 강조, 배경 없는 노트 전용 아이콘, 위젯 배경 투명도 0~100% 커스텀, 웜 앰버 골드 다크 테마, 검색·공유·JSON 백업·무료 푸시 알림). 아래 **MyNote.apk**를 갤럭시 폰에서 받아 설치해 주세요."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" android/build/MyNote.apk --clobber
-            gh release edit "$TAG" --title "마이노트 Android APK (최신 v1.4.0)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "마이노트 Android APK (최신 v1.4.1)" --notes "$NOTES" --latest
           else
-            gh release create "$TAG" android/build/MyNote.apk --title "마이노트 Android APK (최신 v1.4.0)" --notes "$NOTES" --latest
+            gh release create "$TAG" android/build/MyNote.apk --title "마이노트 Android APK (최신 v1.4.1)" --notes "$NOTES" --latest
           fi

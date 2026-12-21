@@ -20,7 +20,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:contentDescription="@string/app_name"
-            android:src="@mipmap/ic_launcher" />
+            android:src="@drawable/ic_widget_note" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -41,7 +41,7 @@
             android:paddingRight="8dp"
             android:paddingBottom="2dp"
             android:text="3"
-            android:textColor="#64A8FF"
+            android:textColor="#FBBF24"
             android:textSize="12sp"
             android:textStyle="bold" />
 
